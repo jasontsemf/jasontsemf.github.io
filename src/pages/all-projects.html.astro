@@ -26,9 +26,15 @@ const { archive } = await getProjectDiscovery();
                     <button type="button" data-filter={topic} aria-pressed="false">{label}</button>
                 ))}
             </div>
+            <select id="project-discipline" aria-label="Discipline">
+                <option value="all">All disciplines</option>
+                {Object.entries(projectTopics).map(([topic, label]) => (
+                    <option value={topic}>{label}</option>
+                ))}
+            </select>
             <div class="project-controls">
-                <label>Sort by
-                    <select>
+                <label><span>Sort by</span>
+                    <select id="project-sort" aria-label="Sort by">
                         <option value="newest">Newest first</option>
                         <option value="oldest">Oldest first</option>
                     </select>
@@ -45,7 +51,8 @@ const { archive } = await getProjectDiscovery();
 <script>
     const filters = document.querySelector<HTMLElement>(".project-filters")!;
     const buttons = [...filters.querySelectorAll<HTMLButtonElement>("button[data-filter]")];
-    const sort = filters.querySelector("select")!;
+    const discipline = filters.querySelector<HTMLSelectElement>("#project-discipline")!;
+    const sort = filters.querySelector<HTMLSelectElement>("#project-sort")!;
     const result = filters.querySelector(".project-results")!;
     const list = document.querySelector<HTMLElement>(".project-archive")!;
     const rows = [...list.querySelectorAll<HTMLLIElement>(":scope > li")];
@@ -62,6 +69,7 @@ const { archive } = await getProjectDiscovery();
             currentOrder = order;
         }
         sort.value = order;
+        discipline.value = topic;
         for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.filter === topic));
         let visible = 0;
         for (const row of rows) {
@@ -86,6 +94,7 @@ const { archive } = await getProjectDiscovery();
             }
         });
     }
+    discipline.addEventListener("change", () => updateParam("topic", discipline.value === "all" ? undefined : discipline.value));
     sort.addEventListener("change", () => updateParam("sort", sort.value === "oldest" ? "oldest" : undefined));
     window.addEventListener("popstate", applyUrl);
     applyUrl();

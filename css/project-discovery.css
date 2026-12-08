@@ -1,4 +1,4 @@
-/* Project discovery uses the approved editorial palette without retheming other pages. */
+/* Keep the editorial neutrals and use the shared portfolio accent. */
 #jason-main:has(.project-discovery) {
     background: #fffdf9;
 }
@@ -7,7 +7,9 @@
     --project-ink: #191919;
     --project-muted: #5d5855;
     --project-rule: #dedbd6;
-    --project-accent: #b92f59;
+    --project-accent: var(--jason-accent);
+    --project-accent-ink: color-mix(in srgb, var(--project-accent) 49%, var(--project-ink));
+    --project-accent-tint: color-mix(in srgb, var(--project-accent) 13%, white);
     color: var(--project-ink);
     width: min(1100px, calc(100% - 2 * clamp(20px, 4vw, 44px)));
     margin-inline: auto;
@@ -37,13 +39,13 @@
     min-height: 44px;
     padding: 0 12px;
     border-radius: 8px;
-    background: #f8e9ed;
-    color: #8b2446;
+    background: var(--project-accent-tint);
+    color: var(--project-accent-ink);
     font-size: 15px;
     font-weight: 700;
     text-decoration: none;
 }
-.project-discovery .project-switch:hover { background: #f2dce3; }
+.project-discovery .project-switch:hover { background: color-mix(in srgb, var(--project-accent) 20%, white); }
 .project-row-arrow { color: var(--project-accent); }
 .project-work { list-style: none; margin: 0; padding: 0; }
 .project-work .project-card { display: block; text-decoration: none; }
@@ -78,7 +80,8 @@
 .project-filters, .project-filter-group, .project-controls { display: flex; flex-wrap: wrap; align-items: center; }
 .project-filters { justify-content: space-between; gap: 10px 20px; margin: -3px 0 16px; }
 .project-filter-group { gap: 7px; }
-.project-filter-group button, .project-controls select {
+#project-discipline { display: none; }
+.project-filter-group button, .project-filters select {
     min-height: 44px;
     border: 1px solid var(--project-rule);
     background: white;
@@ -91,7 +94,7 @@
 .project-filter-group button[aria-pressed="true"] { color: white; background: var(--project-ink); border-color: var(--project-ink); }
 .project-controls { gap: 8px 16px; }
 .project-controls label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 400; }
-.project-controls select { padding-inline: 10px; border-radius: 8px; }
+.project-filters select { padding-inline: 10px; border-radius: 8px; }
 .project-archive { border-top: 1px solid var(--project-rule); }
 .project-archive .project-card {
     display: grid;
@@ -101,7 +104,7 @@
     padding: 14px 8px 14px 0;
     border-bottom: 1px solid var(--project-rule);
 }
-.project-archive .project-card:hover { background: #fff0f4; }
+.project-archive .project-card:hover { background: color-mix(in srgb, var(--project-accent) 7%, white); }
 .project-archive .project-image { aspect-ratio: 16 / 10; border-radius: 11px; }
 .project-archive .project-title-line { justify-content: flex-start; flex-wrap: wrap; column-gap: 12px; }
 .project-archive h2 { font-size: 18px; }
@@ -121,11 +124,16 @@
     .project-masthead { gap: 3px 14px; margin-bottom: 16px; }
     .project-selected { gap: 16px; }
     .project-selected .project-caption { padding: 14px 15px 16px; }
-    .project-controls { width: 100%; justify-content: space-between; }
+    .project-filters { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 5px 8px; margin-bottom: 10px; }
+    .project-filter-group, .project-controls label span { display: none; }
+    #project-discipline, .project-controls label { display: block; }
+    .project-controls { display: contents; }
+    .project-filters select { width: 100%; min-width: 0; font-size: 16px; }
+    .project-filters .project-results { grid-column: 1 / -1; justify-self: end; }
     .project-archive .project-card {
         grid-template:
             "thumbnail identification" auto
-            "summary summary" auto / clamp(88px, 28vw, 128px) minmax(0, 1fr);
+            "summary summary" auto / clamp(115px, 42%, 186px) minmax(0, 1fr);
         align-items: center;
         gap: 8px 14px;
         padding: 15px 0;
@@ -138,4 +146,7 @@
     .project-archive .project-keywords { margin-top: 4px; }
     .project-archive .project-hook { grid-area: summary; margin: 0; font-size: 14px; }
     .project-row-arrow { display: none; }
+}
+@media (max-width: 374px) {
+    .project-filters { grid-template-columns: minmax(0, 1fr); }
 }

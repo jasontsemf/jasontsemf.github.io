@@ -1,8 +1,4 @@
-/* Keep the editorial neutrals and use the shared portfolio accent. */
-#jason-main:has(.project-discovery) {
-    background: #fffdf9;
-}
-
+/* Use the shared portfolio canvas and accent. */
 .project-discovery {
     --project-ink: #191919;
     --project-muted: #5d5855;
@@ -145,7 +141,7 @@
         padding-inline: 9px 22px;
         border-color: #9b8d80;
         border-radius: 9px;
-        background: #fffaf4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%235d5855' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 7px center / 10px 7px;
+        background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%235d5855' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 7px center / 10px 7px;
         font-family: inherit;
         font-size: 16px;
     }

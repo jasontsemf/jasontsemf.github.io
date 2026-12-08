@@ -121,14 +121,37 @@
 @media (max-width: 650px) {
     .project-discovery { width: calc(100% - 2 * clamp(16px, 4vw, 24px)); padding-bottom: 46px; }
     .project-discovery h1 { font-size: clamp(36px, 10vw, 46px); }
-    .project-masthead { gap: 3px 14px; margin-bottom: 16px; }
+    .project-masthead { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .project-discovery .project-switch {
+        /* Keep a 44px tap target without giving the link the visual weight of a button. */
+        box-sizing: border-box;
+        border-block: 6px solid transparent;
+        background-clip: padding-box;
+        padding-inline: 10px;
+        font-size: 13px;
+        font-weight: 600;
+    }
     .project-selected { gap: 16px; }
     .project-selected .project-caption { padding: 14px 15px 16px; }
     .project-filters { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 5px 8px; margin-bottom: 10px; }
     .project-filter-group, .project-controls label span { display: none; }
     #project-discipline, .project-controls label { display: block; }
     .project-controls { display: contents; }
-    .project-filters select { width: 100%; min-width: 0; font-size: 16px; }
+    .project-filters select {
+        appearance: none;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        padding-inline: 9px 22px;
+        border-color: #9b8d80;
+        border-radius: 9px;
+        background: #fffaf4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%235d5855' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 7px center / 10px 7px;
+        font-family: inherit;
+        font-size: 16px;
+    }
+    @media (forced-colors: active) {
+        .project-filters select { appearance: auto; background: Canvas; padding-inline-end: 10px; }
+    }
     .project-filters .project-results { grid-column: 1 / -1; justify-self: end; }
     .project-archive .project-card {
         grid-template:
@@ -144,7 +167,7 @@
     .project-archive .project-title-line { gap: 2px 9px; }
     .project-archive h2 { font-size: 18px; }
     .project-archive .project-keywords { margin-top: 4px; }
-    .project-archive .project-hook { grid-area: summary; margin: 0; font-size: 14px; }
+    .project-archive .project-hook { grid-area: summary; margin: 0; font-size: 14px; color: #57534f; }
     .project-row-arrow { display: none; }
 }
 @media (max-width: 374px) {

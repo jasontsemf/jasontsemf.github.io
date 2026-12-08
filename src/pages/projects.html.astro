@@ -17,7 +17,7 @@ const { selected } = await getProjectDiscovery();
     <main class="project-discovery">
         <header class="project-masthead">
             <h1>Selected projects</h1>
-            <a class="project-switch" href="all-projects.html">All projects <span aria-hidden="true">→</span></a>
+            <a class="project-switch" href="all-projects.html">All projects</a>
         </header>
         <ul class="project-work project-selected" aria-label="Selected project case studies" role="list">
             {selected.map(({ data }, index) => <ProjectDiscoveryCard project={data} lead={index === 0} />)}

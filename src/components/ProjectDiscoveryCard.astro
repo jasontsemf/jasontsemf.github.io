@@ -15,11 +15,13 @@ const titleId = `project-title-${project.routeKey}`;
     <a class="project-card" href={project.route} aria-labelledby={titleId}>
         <img class="project-image" src={project.listingImage} alt={project.listingImageAlt} loading={lead ? "eager" : "lazy"} decoding="async" />
         <div class="project-caption">
-            <div class="project-title-line">
-                <h2 id={titleId}>{project.listingTitle ?? project.title}</h2>
-                <time datetime={String(project.year)}>{project.year}</time>
+            <div class="project-identification">
+                <div class="project-title-line">
+                    <h2 id={titleId}>{project.listingTitle ?? project.title}</h2>
+                    {archive && <time datetime={String(project.year)}>{project.year}</time>}
+                </div>
+                <p class="project-keywords">{project.listingSubtitle}</p>
             </div>
-            <p class="project-keywords">{project.listingSubtitle}</p>
             <p class="project-hook">{project.listingHook}</p>
         </div>
         {archive && <span class="project-row-arrow" aria-hidden="true">→</span>}

@@ -150,20 +150,18 @@
     }
     .project-filters .project-results { grid-column: 1 / -1; justify-self: end; }
     .project-archive .project-card {
-        grid-template:
-            "thumbnail identification" auto
-            "summary summary" auto / clamp(115px, 42%, 186px) minmax(0, 1fr);
-        align-items: center;
-        gap: 8px 14px;
+        /* Keep the caption together and give it the wider column. */
+        grid-template-columns: clamp(82px, 30%, 148px) minmax(0, 1fr);
+        align-items: start;
+        gap: 12px;
         padding: 15px 0;
     }
-    .project-archive .project-image { grid-area: thumbnail; aspect-ratio: 4 / 3; border-radius: 8px; }
-    .project-archive .project-caption { display: contents; }
-    .project-archive .project-identification { grid-area: identification; min-width: 0; }
-    .project-archive .project-title-line { gap: 2px 9px; }
+    .project-archive .project-image { aspect-ratio: 4 / 3; border-radius: 8px; }
+    .project-archive .project-title-line { justify-content: space-between; flex-wrap: nowrap; gap: 8px; }
+    .project-archive .project-title-line time { flex: none; }
     .project-archive h2 { font-size: 18px; }
-    .project-archive .project-keywords { margin-top: 4px; }
-    .project-archive .project-hook { grid-area: summary; margin: 0; font-size: 14px; color: #57534f; }
+    .project-archive .project-keywords { margin-top: 3px; line-height: 1.3; }
+    .project-archive .project-hook { margin-top: 6px; font-size: 14px; line-height: 1.35; color: #57534f; }
     .project-row-arrow { display: none; }
 }
 @media (max-width: 374px) {

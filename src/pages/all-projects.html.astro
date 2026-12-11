@@ -1,0 +1,103 @@
+---
+import CanonicalLayout from "../layouts/CanonicalLayout.astro";
+import ProjectDiscoveryCard from "../components/ProjectDiscoveryCard.astro";
+import ProjectSwitch from "../components/ProjectSwitch.astro";
+import { getProjectDiscovery, projectTopics } from "../lib/project-discovery";
+
+const { archive } = await getProjectDiscovery();
+---
+
+<CanonicalLayout
+    titleSuffix="All projects"
+    description="Browse Jason Tse’s project case studies by date or discipline."
+    keywords="Jason Tse, projects, embedded systems, physical design, interaction design"
+    author="Jason Tse"
+    activeNav="projects"
+    extraStylesheets={["css/project-discovery.css"]}
+>
+    <main class="project-discovery">
+        <header class="project-masthead project-masthead--archive">
+            <h1>All projects</h1>
+            <ProjectSwitch back />
+        </header>
+        <div class="project-filters" hidden>
+            <div class="project-filter-group" role="group" aria-label="Filter projects by discipline">
+                <button type="button" data-filter="all" aria-pressed="true">All</button>
+                {Object.entries(projectTopics).map(([topic, label]) => (
+                    <button type="button" data-filter={topic} aria-pressed="false">{label}</button>
+                ))}
+            </div>
+            <select id="project-discipline" aria-label="Discipline">
+                <option value="all">All disciplines</option>
+                {Object.entries(projectTopics).map(([topic, label]) => (
+                    <option value={topic}>{label}</option>
+                ))}
+            </select>
+            <div class="project-controls">
+                <label><span>Sort by</span>
+                    <select id="project-sort" aria-label="Sort by">
+                        <option value="newest">Newest first</option>
+                        <option value="oldest">Oldest first</option>
+                    </select>
+                </label>
+                <p class="project-results" role="status" aria-atomic="true"></p>
+            </div>
+        </div>
+        <ul class="project-work project-archive" aria-label="All project case studies" role="list">
+            {archive.map(({ data }) => <ProjectDiscoveryCard project={data} archive />)}
+        </ul>
+    </main>
+</CanonicalLayout>
+
+<script>
+    const filters = document.querySelector<HTMLElement>(".project-filters")!;
+    const buttons = [...filters.querySelectorAll<HTMLButtonElement>("button[data-filter]")];
+    const discipline = filters.querySelector<HTMLSelectElement>("#project-discipline")!;
+    const sort = filters.querySelector<HTMLSelectElement>("#project-sort")!;
+    const result = filters.querySelector(".project-results")!;
+    const list = document.querySelector<HTMLElement>(".project-archive")!;
+    const rows = [...list.querySelectorAll<HTMLLIElement>(":scope > li")];
+    // Stable sort retains server order for projects sharing a period in both directions.
+    const oldest = [...rows].sort((a, b) => Number(a.dataset.period) - Number(b.dataset.period));
+    let currentOrder = "newest";
+
+    function applyUrl() {
+        const params = new URLSearchParams(location.search);
+        const topic = buttons.find((button) => button.dataset.filter === params.get("topic"))?.dataset.filter ?? "all";
+        const order = params.get("sort") === "oldest" ? "oldest" : "newest";
+        if (order !== currentOrder) {
+            list.append(...(order === "oldest" ? oldest : rows));
+            currentOrder = order;
+        }
+        sort.value = order;
+        discipline.value = topic;
+        for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.filter === topic));
+        let visible = 0;
+        for (const row of rows) {
+            row.hidden = topic !== "all" && !row.dataset.topics?.split(" ").includes(topic);
+            if (!row.hidden) visible++;
+        }
+        result.textContent = `${visible} ${visible === 1 ? "project" : "projects"}`;
+    }
+
+    function updateParam(name: string, value?: string) {
+        const url = new URL(location.href);
+        if (value) url.searchParams.set(name, value);
+        else url.searchParams.delete(name);
+        history.pushState(null, "", url);
+        applyUrl();
+    }
+
+    for (const button of buttons) {
+        button.addEventListener("click", () => {
+            if (button.getAttribute("aria-pressed") !== "true") {
+                updateParam("topic", button.dataset.filter === "all" ? undefined : button.dataset.filter);
+            }
+        });
+    }
+    discipline.addEventListener("change", () => updateParam("topic", discipline.value === "all" ? undefined : discipline.value));
+    sort.addEventListener("change", () => updateParam("sort", sort.value === "oldest" ? "oldest" : undefined));
+    window.addEventListener("popstate", applyUrl);
+    applyUrl();
+    filters.hidden = false;
+</script>

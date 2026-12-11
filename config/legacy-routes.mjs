@@ -1,4 +1,4 @@
-export const astroManagedCanonicalRoutes = ["/", "/projects.html", "/about.html", "/contact.html"];
+export const astroManagedCanonicalRoutes = ["/", "/projects.html", "/all-projects.html", "/about.html", "/contact.html"];
 export const astroManagedRedirectRoutes = [];
 export const astroManagedProjectRoutes = [
     "/cat-ai.html",

@@ -9,13 +9,13 @@ const { activeNav } = Astro.props;
 ---
 
 <aside id="jason-aside" role="complementary" class="border js-fullheight">
-    <h1 id="jason-logo">
-        <a href="index.html"><img class="spin" src="images/j_sq_logo.png" alt="the J Arrow logo" /></a>
-    </h1>
+    <div id="jason-logo" class="jason-brand">
+        <a href="index.html" aria-label="Jason Tse home"><img class="spin" src="images/j_sq_logo.png" alt="" /></a>
+    </div>
     <nav id="jason-main-menu" role="navigation">
         <ul>
             <li class={activeNav === "projects" ? "jason-active" : undefined}>
-                <a href="projects.html">Projects</a>
+                <a href="projects.html" aria-current={activeNav === "projects" ? "true" : undefined}>Projects</a>
             </li>
             <li class={activeNav === "about" ? "jason-active" : undefined}>
                 <a href="about.html">About</a>

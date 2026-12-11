@@ -148,6 +148,11 @@ figure {
     text-align: center;
 }
 
+/* Preserve the original spacing of the non-heading site logo. */
+#jason-aside .jason-brand {
+    margin-bottom: 30px;
+}
+
 #jason-aside #jason-main-menu ul {
     /* text-align: center; */
     margin: auto;

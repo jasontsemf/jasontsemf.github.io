@@ -1,0 +1,14 @@
+---
+interface Props {
+    back?: boolean;
+}
+
+const { back = false } = Astro.props;
+---
+
+<a class="project-switch" href={back ? "projects.html" : "all-projects.html"}>
+    <svg class="project-switch-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none">
+        <path d={back ? "M13.5 8h-11m0 0 4-4m-4 4 4 4" : "M2.5 8h11m0 0-4-4m4 4-4 4"} stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    {back ? "Selected projects" : "All projects"}
+</a>

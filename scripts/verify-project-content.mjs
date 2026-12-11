@@ -79,7 +79,7 @@ function renderedText(value) {
 
 const files = await listProjectContentFiles(projectContentDir);
 const projects = await Promise.all(files.map(async (file) => parseFrontmatter(await readFile(file, "utf8"), file)));
-const archive = projects.filter((data) => data.archivePeriod !== undefined);
+const archive = projects.filter((data) => data.archivePeriod !== undefined && data.hiddenFromDiscovery !== true);
 const byListingOrder = (a, b) => (a.listingOrder ?? 999) - (b.listingOrder ?? 999) || a.routeKey.trim().localeCompare(b.routeKey.trim());
 const selected = archive.filter((data) => data.featured).sort(byListingOrder);
 archive.sort((a, b) => b.archivePeriod - a.archivePeriod ||
@@ -94,13 +94,15 @@ for (const [page, heading, companion, entries, isArchive] of [
 ]) {
     const html = await readFile(path.join(distDir, page), "utf8");
     const main = html.match(/<main class="project-discovery">([\s\S]*?)<\/main>/)?.[1] ?? "";
-    const masthead = main.match(/<header class="project-masthead">([\s\S]*?)<\/header>/)?.[1] ?? "";
+    const masthead = main.match(/<header class="project-masthead(?: project-masthead--archive)?">([\s\S]*?)<\/header>/)?.[1] ?? "";
     if (!masthead.includes(`<h1>${heading}</h1>`) || !masthead.includes(`href="${companion}"`)) {
         failures.push(`${page}: expected heading and link to ${companion} in the masthead.`);
     }
     const label = isArchive ? "Selected projects" : "All projects";
-    if (!masthead.includes(`<a class="project-switch" href="${companion}">${label}</a>`)) {
-        failures.push(`${page}: expected a text-only link labeled ${label}.`);
+    const link = masthead.match(new RegExp(`<a class="project-switch" href="${companion}">([\\s\\S]*?)</a>`))?.[1];
+    const decorativeArrow = /<svg class="project-switch-arrow" aria-hidden="true"[^>]*>[\s\S]*?<\/svg>/;
+    if (!link || !decorativeArrow.test(link) || link.replace(decorativeArrow, "").trim() !== label) {
+        failures.push(`${page}: expected a link labeled ${label} with a decorative arrow.`);
     }
     const expected = entries.map((data) => ({
         href: data.route.trim(),

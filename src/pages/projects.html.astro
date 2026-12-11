@@ -1,6 +1,7 @@
 ---
 import CanonicalLayout from "../layouts/CanonicalLayout.astro";
 import ProjectDiscoveryCard from "../components/ProjectDiscoveryCard.astro";
+import ProjectSwitch from "../components/ProjectSwitch.astro";
 import { getProjectDiscovery } from "../lib/project-discovery";
 
 const { selected } = await getProjectDiscovery();
@@ -17,7 +18,7 @@ const { selected } = await getProjectDiscovery();
     <main class="project-discovery">
         <header class="project-masthead">
             <h1>Selected projects</h1>
-            <a class="project-switch" href="all-projects.html">All projects</a>
+            <ProjectSwitch />
         </header>
         <ul class="project-work project-selected" aria-label="Selected project case studies" role="list">
             {selected.map(({ data }, index) => <ProjectDiscoveryCard project={data} lead={index === 0} />)}

@@ -1,6 +1,7 @@
 ---
 import CanonicalLayout from "../layouts/CanonicalLayout.astro";
 import ProjectDiscoveryCard from "../components/ProjectDiscoveryCard.astro";
+import ProjectSwitch from "../components/ProjectSwitch.astro";
 import { getProjectDiscovery, projectTopics } from "../lib/project-discovery";
 
 const { archive } = await getProjectDiscovery();
@@ -15,9 +16,9 @@ const { archive } = await getProjectDiscovery();
     extraStylesheets={["css/project-discovery.css"]}
 >
     <main class="project-discovery">
-        <header class="project-masthead">
+        <header class="project-masthead project-masthead--archive">
             <h1>All projects</h1>
-            <a class="project-switch" href="projects.html">Selected projects</a>
+            <ProjectSwitch back />
         </header>
         <div class="project-filters" hidden>
             <div class="project-filter-group" role="group" aria-label="Filter projects by discipline">

@@ -8,7 +8,7 @@ export const projectTopics = {
 
 export async function getProjectDiscovery() {
     const entries = (await getCollection("projects"))
-        .filter(({ data }) => data.archivePeriod !== undefined);
+        .filter(({ data }) => data.archivePeriod !== undefined && !data.hiddenFromDiscovery);
     const byListingOrder = (a: (typeof entries)[number], b: (typeof entries)[number]) =>
         a.data.listingOrder - b.data.listingOrder || a.data.routeKey.localeCompare(b.data.routeKey);
     const selected = entries.filter(({ data }) => data.featured).sort(byListingOrder);

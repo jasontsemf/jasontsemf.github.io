@@ -9,11 +9,14 @@
         "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
         "verify:parity": "node scripts/verify-canonical-sources.mjs && node scripts/verify-static-html-inventory.mjs && node scripts/verify-jcr39-parity.mjs && node scripts/verify-project-content.mjs && node scripts/verify-jcr58-structured-project-details.mjs",
         "verify:links": "node scripts/verify-internal-links.mjs",
+        "test:browser": "playwright test",
         "build:verify": "npm run build && npm run verify:parity",
         "verify:ci": "npm run build:verify && npm run verify:links"
     },
     "devDependencies": {
+        "@astrojs/markdown-satteri": "^0.3.1",
         "@astrojs/mdx": "^7.0.7",
+        "@playwright/test": "1.66.0",
         "astro": "~7.1.6",
         "js-yaml": "^4.3.1",
         "typescript": "^5.0.0"

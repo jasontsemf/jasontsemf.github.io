@@ -43,6 +43,21 @@ function extractCards(main) {
     );
 }
 
+function extractSelectedCards(main) {
+    return [...main.matchAll(/<li>\s*<a class="project-selected-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>\s*<\/li>/g)].map(
+        ([, href, body]) => ({
+            href: decodeHtmlEntities(href),
+            image: decodeHtmlEntities(body.match(/<img[^>]*src="([^"]+)"/)?.[1] ?? ""),
+            alt: decodeHtmlEntities(body.match(/<img[^>]*alt="([^"]+)"/)?.[1] ?? ""),
+            title: renderedText(decodeHtmlEntities(body.match(/<h2[^>]*>([^<]+)<\/h2>/)?.[1] ?? "")),
+            year: Number(body.match(/<time[^>]*datetime="(\d{4})"/)?.[1]),
+            keywords: [...body.matchAll(/class="project-selected-chip">([^<]+)<\/span>/g)].map(([, keyword]) => renderedText(decodeHtmlEntities(keyword))).join(", "),
+            hook: renderedText(decodeHtmlEntities(body.match(/class="project-selected-hook">([^<]+)<\/p>/)?.[1] ?? "")),
+            category: decodeHtmlEntities(body.match(/class="project-selected-pill">([^<]+)<\/span>/)?.[1] ?? "")
+        })
+    );
+}
+
 async function listProjectContentFiles(directory) {
     const entries = await readdir(directory, { withFileTypes: true });
     const files = [];
@@ -109,13 +124,14 @@ for (const [page, heading, companion, entries, isArchive] of [
         image: data.listingImage.trim(),
         alt: data.listingImageAlt.trim(),
         title: renderedText(data.listingTitle ?? data.title),
-        year: isArchive ? data.year : undefined,
+        year: data.year,
         keywords: renderedText(data.listingSubtitle),
         hook: renderedText(data.listingHook),
         period: isArchive ? data.archivePeriod : undefined,
-        topics: isArchive ? data.disciplines : undefined
+        topics: isArchive ? data.disciplines : undefined,
+        category: isArchive ? undefined : data.listingCategory
     }));
-    const rendered = extractCards(main);
+    const rendered = isArchive ? extractCards(main) : extractSelectedCards(main);
     if (JSON.stringify(expected) !== JSON.stringify(rendered)) {
         failures.push(`${page}: built project cards do not match metadata and order.\nExpected: ${JSON.stringify(expected)}\nReceived: ${JSON.stringify(rendered)}`);
     }

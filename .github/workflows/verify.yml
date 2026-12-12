@@ -30,3 +30,7 @@ jobs:
               run: npm ci
             - name: Build and validate generated site
               run: npm run verify:ci
+            - name: Install browser for interaction checks
+              run: npx playwright install --with-deps chromium
+            - name: Verify selected cards and navigation in desktop and mobile browsers
+              run: npm run test:browser

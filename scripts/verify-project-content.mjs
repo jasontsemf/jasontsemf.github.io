@@ -6,25 +6,6 @@ const repoRoot = process.cwd();
 const distDir = path.join(repoRoot, "dist");
 const projectContentDir = path.join(repoRoot, "src/content/projects");
 
-function stripHtmlComments(html) {
-    return html.replace(/<!--[\s\S]*?-->/g, " ");
-}
-
-function getMainSection(html, pageFile) {
-    const startIndex = html.indexOf('<div id="jason-main"');
-    if (startIndex === -1) {
-        throw new Error(`Unable to find #jason-main in ${pageFile}`);
-    }
-
-    const contentStartIndex = html.indexOf(">", startIndex);
-    const scriptIndex = html.indexOf('<script src="js/jquery.min.js"', contentStartIndex);
-    if (contentStartIndex === -1 || scriptIndex === -1) {
-        throw new Error(`Unable to isolate #jason-main in ${pageFile}`);
-    }
-
-    return html.slice(contentStartIndex + 1, scriptIndex);
-}
-
 function decodeHtmlEntities(text) {
     const namedEntities = new Map([
         ["amp", "&"],
@@ -46,20 +27,20 @@ function decodeHtmlEntities(text) {
     });
 }
 
-function extractVisibleProjectCards(html, pageFile) {
-    const sanitizedMain = stripHtmlComments(getMainSection(html, pageFile));
-
-    return [
-        ...sanitizedMain.matchAll(
-            /<div class="col-md-6 work-item">[\s\S]*?<a href="([^"]+)">[\s\S]*?<img src="([^"]+)" alt="([^"]+)"[\s\S]*?<h3 class="jason-work-title">([\s\S]*?)<\/h3>[\s\S]*?<p>([\s\S]*?)<\/p>[\s\S]*?<\/a>[\s\S]*?<\/div>/g
-        )
-    ].map((match) => ({
-        href: decodeHtmlEntities(match[1]),
-        image: decodeHtmlEntities(match[2]),
-        alt: decodeHtmlEntities(match[3]),
-        title: decodeHtmlEntities(match[4].replace(/\s+/g, " ").trim()),
-        subtitle: decodeHtmlEntities(match[5].replace(/\s+/g, " ").trim())
-    }));
+function extractCards(main) {
+    return [...main.matchAll(/<li([^>]*)>\s*<a class="project-card" href="([^"]+)"[^>]*>\s*<img class="project-image" src="([^"]+)" alt="([^"]+)"[^>]*>\s*<div class="project-caption">\s*<div class="project-identification">\s*<div class="project-title-line">\s*<h2[^>]*>([^<]+)<\/h2>\s*(?:<time datetime="(\d{4})">\d{4}<\/time>\s*)?<\/div>\s*<p class="project-keywords">([^<]+)<\/p>\s*<\/div>\s*<p class="project-hook">([^<]+)<\/p>/g)].map(
+        ([, attrs, href, image, alt, title, year, keywords, hook]) => ({
+            href: decodeHtmlEntities(href),
+            image: decodeHtmlEntities(image),
+            alt: decodeHtmlEntities(alt),
+            title: renderedText(decodeHtmlEntities(title)),
+            year: year ? Number(year) : undefined,
+            keywords: renderedText(decodeHtmlEntities(keywords)),
+            hook: renderedText(decodeHtmlEntities(hook)),
+            period: Number(attrs.match(/data-period="(\d+)"/)?.[1]) || undefined,
+            topics: attrs.match(/data-topics="([^"]+)"/)?.[1].split(" ")
+        })
+    );
 }
 
 async function listProjectContentFiles(directory) {
@@ -92,87 +73,56 @@ function parseFrontmatter(source, contentFile) {
     return data;
 }
 
-function normalizeSchemaString(value) {
-    return value.trim();
+function renderedText(value) {
+    return value.trim().replace(/\s+/g, " ");
 }
 
-function normalizeRenderedText(value) {
-    return normalizeSchemaString(value).replace(/\s+/g, " ");
-}
+const files = await listProjectContentFiles(projectContentDir);
+const projects = await Promise.all(files.map(async (file) => parseFrontmatter(await readFile(file, "utf8"), file)));
+const archive = projects.filter((data) => data.archivePeriod !== undefined && data.hiddenFromDiscovery !== true);
+const byListingOrder = (a, b) => (a.listingOrder ?? 999) - (b.listingOrder ?? 999) || a.routeKey.trim().localeCompare(b.routeKey.trim());
+const selected = archive.filter((data) => data.featured).sort(byListingOrder);
+archive.sort((a, b) => b.archivePeriod - a.archivePeriod ||
+    (a.detailNavOrder ?? 999) - (b.detailNavOrder ?? 999) || a.routeKey.trim().localeCompare(b.routeKey.trim()));
 
-function projectDataToListingCard(data) {
-    const route = normalizeSchemaString(data.route);
-    const routeKey = normalizeSchemaString(data.routeKey);
+const failures = [];
+if (selected.length < 1 || selected.length > 3) failures.push("Selected projects must contain between one and three case studies.");
 
-    return {
-        href: data.listingHref ? normalizeSchemaString(data.listingHref) : route.replace(/^\//, ""),
-        image: normalizeSchemaString(data.listingImage),
-        alt: data.listingImageAlt ? normalizeSchemaString(data.listingImageAlt) : routeKey,
-        title: normalizeRenderedText(data.listingTitle ?? data.title),
-        subtitle: normalizeRenderedText(data.listingSubtitle ?? data.summary)
-    };
-}
-
-function verifyListingNormalizationContract() {
-    const normalized = projectDataToListingCard({
-        route: "  /example.html  ",
-        routeKey: "  example  ",
-        listingImage: "  project/example/card.png  ",
-        listingTitle: "  Example   Project  ",
-        listingSubtitle: "  Typed content\n  remains canonical.  "
-    });
-    const expected = {
-        href: "example.html",
-        image: "project/example/card.png",
-        alt: "example",
-        title: "Example Project",
-        subtitle: "Typed content remains canonical."
-    };
-
-    return JSON.stringify(normalized) === JSON.stringify(expected)
-        ? []
-        : ["Project listing frontmatter normalization contract drifted."];
-}
-
-async function getExpectedProjectCards() {
-    const contentFiles = await listProjectContentFiles(projectContentDir);
-    const entries = await Promise.all(
-        contentFiles.map(async (contentFile) => ({
-            data: parseFrontmatter(await readFile(contentFile, "utf8"), path.relative(repoRoot, contentFile))
-        }))
-    );
-
-    return entries
-        .filter((entry) => (entry.data.listingOrder ?? 999) < 999)
-        .sort((left, right) => {
-            const orderDelta = left.data.listingOrder - right.data.listingOrder;
-            return orderDelta || normalizeSchemaString(left.data.routeKey).localeCompare(normalizeSchemaString(right.data.routeKey));
-        })
-        .map((entry) => projectDataToListingCard(entry.data));
-}
-
-async function verifyProjectsListingContract() {
-    const [expectedCards, distHtml] = await Promise.all([
-        getExpectedProjectCards(),
-        readFile(path.join(distDir, "projects.html"), "utf8")
-    ]);
-    const distCards = extractVisibleProjectCards(distHtml, "dist/projects.html");
-
-    return JSON.stringify(expectedCards) === JSON.stringify(distCards)
-        ? []
-        : [
-              `Projects listing does not match typed project content.\nExpected: ${JSON.stringify(expectedCards)}\nReceived: ${JSON.stringify(distCards)}`
-          ];
-}
-
-const failures = [...verifyListingNormalizationContract(), ...(await verifyProjectsListingContract())];
-
-if (failures.length > 0) {
-    console.error("Project content verification failed:");
-    for (const failure of failures) {
-        console.error(`- ${failure}`);
+for (const [page, heading, companion, entries, isArchive] of [
+    ["projects.html", "Selected projects", "all-projects.html", selected, false],
+    ["all-projects.html", "All projects", "projects.html", archive, true]
+]) {
+    const html = await readFile(path.join(distDir, page), "utf8");
+    const main = html.match(/<main class="project-discovery">([\s\S]*?)<\/main>/)?.[1] ?? "";
+    const masthead = main.match(/<header class="project-masthead(?: project-masthead--archive)?">([\s\S]*?)<\/header>/)?.[1] ?? "";
+    if (!masthead.includes(`<h1>${heading}</h1>`) || !masthead.includes(`href="${companion}"`)) {
+        failures.push(`${page}: expected heading and link to ${companion} in the masthead.`);
     }
+    const label = isArchive ? "Selected projects" : "All projects";
+    const link = masthead.match(new RegExp(`<a class="project-switch" href="${companion}">([\\s\\S]*?)</a>`))?.[1];
+    const decorativeArrow = /<svg class="project-switch-arrow" aria-hidden="true"[^>]*>[\s\S]*?<\/svg>/;
+    if (!link || !decorativeArrow.test(link) || link.replace(decorativeArrow, "").trim() !== label) {
+        failures.push(`${page}: expected a link labeled ${label} with a decorative arrow.`);
+    }
+    const expected = entries.map((data) => ({
+        href: data.route.trim(),
+        image: data.listingImage.trim(),
+        alt: data.listingImageAlt.trim(),
+        title: renderedText(data.listingTitle ?? data.title),
+        year: isArchive ? data.year : undefined,
+        keywords: renderedText(data.listingSubtitle),
+        hook: renderedText(data.listingHook),
+        period: isArchive ? data.archivePeriod : undefined,
+        topics: isArchive ? data.disciplines : undefined
+    }));
+    const rendered = extractCards(main);
+    if (JSON.stringify(expected) !== JSON.stringify(rendered)) {
+        failures.push(`${page}: built project cards do not match metadata and order.\nExpected: ${JSON.stringify(expected)}\nReceived: ${JSON.stringify(rendered)}`);
+    }
+}
+
+if (failures.length) {
+    console.error(`Project content verification failed:\n- ${failures.join("\n- ")}`);
     process.exit(1);
 }
-
-console.log("Project content verification passed.");
+console.log("Project content verification passed (selected case studies and chronological archive).");

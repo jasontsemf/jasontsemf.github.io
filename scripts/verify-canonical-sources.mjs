@@ -20,6 +20,13 @@ const canonicalPages = [
         title: "Jason Tse &mdash; Portfolio"
     },
     {
+        route: "/all-projects.html",
+        source: "src/pages/all-projects.html.astro",
+        removedBaseline: "all-projects.html",
+        output: "all-projects.html",
+        title: "Jason Tse &mdash; All projects"
+    },
+    {
         route: "/about.html",
         source: "src/pages/about.html.astro",
         removedBaseline: "about.html",
@@ -86,7 +93,8 @@ for (const page of canonicalPages) {
     }
 
     for (const token of forbiddenPageShellTokens) {
-        if (source.includes(token)) {
+        const match = token === "<head" ? /<head(?=[\s>])/i.test(source) : source.includes(token);
+        if (match) {
             failures.push(`${page.source} duplicates canonical shell token '${token}'.`);
         }
     }

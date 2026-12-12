@@ -3,12 +3,13 @@ import { getCollection, type CollectionEntry } from "astro:content";
 export type PageEntry = CollectionEntry<"pages">;
 export type ProjectEntry = CollectionEntry<"projects">;
 
-const requiredCanonicalPageRoutes = ["/", "/about.html", "/projects.html", "/contact.html"] as const;
+const requiredCanonicalPageRoutes = ["/", "/about.html", "/projects.html", "/all-projects.html", "/contact.html"] as const;
 const requiredCanonicalPageRouteSet = new Set<string>(requiredCanonicalPageRoutes);
 const expectedNavByCanonicalRoute = new Map<string, PageEntry["data"]["navKey"] | undefined>([
     ["/", undefined],
     ["/about.html", "about"],
     ["/projects.html", "projects"],
+    ["/all-projects.html", "projects"],
     ["/contact.html", "contact"]
 ]);
 

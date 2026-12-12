@@ -115,6 +115,10 @@ const projects = defineCollection({
             year: z.number().int().min(2000).max(2100).optional(),
             detailDate: z.string().trim().min(4).max(40).optional(),
             featured: z.boolean().default(false),
+            hiddenFromDiscovery: z.boolean().default(false),
+            archivePeriod: z.number().int().refine((value) => /^(20\d{2}|2100)(0[1-9]|1[0-2])$/.test(String(value)), "Use a YYYYMM sort period.").optional(),
+            disciplines: z.array(z.enum(["embedded", "physical", "interactive"])).default([]),
+            listingHook: summarySchema.optional(),
             listingTitle: z.string().trim().min(1).max(120).optional(),
             listingSubtitle: z.string().trim().min(1).max(160).optional(),
             listingImage: z.string().trim().min(1).max(300).optional(),
@@ -194,6 +198,26 @@ const projects = defineCollection({
                     path: ["listingSubtitle"],
                     message: "Projects shown in the listing (listingOrder < 999) must define listingSubtitle."
                 });
+            }
+
+            if (data.featured && (data.archivePeriod === undefined || data.listingOrder === 999)) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["featured"], message: "Selected case studies require an archive period and an explicit listing order." });
+            }
+
+            if (data.featured && data.hiddenFromDiscovery) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["hiddenFromDiscovery"], message: "Featured case studies cannot be hidden from discovery." });
+            }
+
+            if (data.archivePeriod !== undefined) {
+                if (Math.floor(data.archivePeriod / 100) !== data.year) {
+                    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["archivePeriod"], message: "The archive period must match the project year." });
+                }
+                for (const key of ["listingImage", "listingImageAlt", "listingSubtitle", "listingHook"] as const) {
+                    if (!data[key]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message: "Archive case studies require this field." });
+                }
+                if (data.disciplines.length === 0 || new Set(data.disciplines).size !== data.disciplines.length) {
+                    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["disciplines"], message: "Archive case studies require at least one discipline, without duplicates." });
+                }
             }
 
             if (data.listingImageAlt && !data.listingImage) {

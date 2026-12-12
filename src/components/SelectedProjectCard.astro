@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+    project: CollectionEntry<"projects">["data"];
+    lead?: boolean;
+}
+
+const { project, lead = false } = Astro.props;
+const titleId = `project-title-${project.routeKey}`;
+const keywords = project.listingSubtitle!.split(",").map((keyword) => keyword.trim());
+---
+
+<li>
+    <a class="project-selected-card" href={project.route} aria-labelledby={titleId}>
+        <img class="project-selected-image" src={project.listingImage} alt={project.listingImageAlt} loading={lead ? "eager" : "lazy"} decoding="async" />
+        <span class="project-selected-top">
+            <span class="project-selected-pill">{project.listingCategory}</span>
+            <time class="project-selected-year" datetime={String(project.year)}>{project.year}</time>
+        </span>
+        <h2 id={titleId}>{project.listingTitle ?? project.title}</h2>
+        <div class="project-selected-keywords">
+            {keywords.map((keyword) => <span class="project-selected-chip">{keyword}</span>)}
+        </div>
+        <p class="project-selected-hook">{project.listingHook}</p>
+    </a>
+</li>

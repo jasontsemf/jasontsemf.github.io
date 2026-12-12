@@ -62,20 +62,87 @@
 .project-discovery .project-keywords { margin-top: 6px; overflow-wrap: anywhere; }
 .project-discovery .project-hook { margin-top: 8px; font-size: 14.4px; overflow-wrap: anywhere; }
 
-.project-selected { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
-.project-selected .project-card { height: 100%; overflow: hidden; border: 1px solid var(--project-rule); border-radius: 20px; background: white; }
-.project-selected .project-image { aspect-ratio: 16 / 9; }
-.project-selected .project-caption { padding: 17px 18px 20px; }
-.project-selected > li:first-child h2 { font-size: clamp(24px, 3vw, 42px); letter-spacing: -.035em; }
-
-@media (min-width: 971px) {
-    .project-selected { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .project-selected > li:first-child { grid-column: 1 / -1; }
-    .project-selected > li:first-child .project-card { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: stretch; }
-    .project-selected > li:first-child .project-image { height: 100%; }
-    .project-selected > li:first-child .project-caption { align-self: center; padding: clamp(20px, calc(5vw - 28px), 44px); }
-    .project-selected > li:first-child .project-keywords { font-size: 14px; margin-top: 9px; }
-    .project-selected > li:first-child .project-hook { font-size: 16px; margin-top: 13px; max-width: 32ch; }
+/* Approved Selected projects treatment. Archive rows below remain independent. */
+.project-work.project-selected { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.project-selected > li:first-child { grid-column: 1 / -1; }
+.project-discovery .project-selected-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 330px;
+    padding: clamp(20px, 3vw, 32px);
+    border-radius: 22px;
+    overflow: hidden;
+    background: #333;
+    color: #fff;
+    text-decoration: none;
+    transition: transform 220ms ease, box-shadow 220ms ease;
+}
+.project-selected > li:first-child .project-selected-card { min-height: 460px; }
+.project-selected-image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 350ms ease;
+}
+.project-selected-card::after {
+    content: "";
+    position: absolute;
+    inset: 25% 0 0;
+    z-index: -1;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .83));
+}
+.project-selected-top { display: flex; align-items: center; gap: 10px; margin-bottom: auto; }
+.project-selected-pill, .project-selected-chip {
+    display: inline-block;
+    border-radius: 20px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.project-selected-pill {
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, .24);
+    border: 1px solid rgba(255, 255, 255, .5);
+    backdrop-filter: blur(10px) saturate(1.2);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .35);
+}
+.project-selected-year { color: rgba(255, 255, 255, .78); font-size: 11px; font-weight: 700; letter-spacing: .06em; }
+.project-discovery .project-selected-card h2 { margin: 18px 0 0; color: #fff; font-size: 26px; letter-spacing: -.01em; }
+.project-selected > li:first-child .project-selected-card h2 { font-size: clamp(32px, 4.4vw, 54px); letter-spacing: -.035em; }
+.project-selected-keywords { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 12px; }
+.project-selected-chip {
+    padding: 7px 11px;
+    background: rgba(0, 0, 0, .22);
+    border: 1px solid rgba(255, 255, 255, .38);
+    backdrop-filter: blur(8px) saturate(1.1);
+    -webkit-backdrop-filter: blur(8px) saturate(1.1);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
+}
+/* Outrank the shared paragraph reset so this is the rendered gap, not just declared CSS. */
+.project-discovery .project-selected-hook { margin: 10px 0 0; color: rgba(255, 255, 255, .96); font-size: 14.5px; max-width: 46ch; }
+.project-selected > li:first-child .project-selected-hook { font-size: 16.5px; }
+@media (hover: hover) and (pointer: fine) {
+    .project-discovery .project-selected-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0, 0, 0, .18); }
+    .project-selected-card:hover .project-selected-image { transform: scale(1.025); }
+}
+.project-discovery .project-selected-card:focus-visible { outline: 3px solid #1574d1; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+    .project-discovery .project-selected-card, .project-selected-image { transition: none; }
+    .project-discovery .project-selected-card:hover, .project-selected-card:hover .project-selected-image { transform: none; }
+}
+@media (max-width: 720px) {
+    .project-work.project-selected { grid-template-columns: minmax(0, 1fr); }
+    .project-selected > li:first-child .project-selected-card { min-height: 380px; }
+    .project-selected > li:first-child .project-selected-card h2 { font-size: clamp(28px, 8vw, 38px); }
 }
 
 .project-filters, .project-filter-group, .project-controls { display: flex; flex-wrap: wrap; align-items: center; }

@@ -119,6 +119,7 @@ const projects = defineCollection({
             archivePeriod: z.number().int().refine((value) => /^(20\d{2}|2100)(0[1-9]|1[0-2])$/.test(String(value)), "Use a YYYYMM sort period.").optional(),
             disciplines: z.array(z.enum(["embedded", "physical", "interactive"])).default([]),
             listingHook: summarySchema.optional(),
+            listingCategory: z.enum(["Client work", "Earlier work", "Side projects"]).optional(),
             listingTitle: z.string().trim().min(1).max(120).optional(),
             listingSubtitle: z.string().trim().min(1).max(160).optional(),
             listingImage: z.string().trim().min(1).max(300).optional(),
@@ -202,6 +203,10 @@ const projects = defineCollection({
 
             if (data.featured && (data.archivePeriod === undefined || data.listingOrder === 999)) {
                 ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["featured"], message: "Selected case studies require an archive period and an explicit listing order." });
+            }
+
+            if (data.featured && !data.listingCategory) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["listingCategory"], message: "Selected case studies require a category label." });
             }
 
             if (data.featured && data.hiddenFromDiscovery) {

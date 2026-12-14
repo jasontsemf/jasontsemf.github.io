@@ -1,0 +1,45 @@
+---
+import CanonicalLayout from "../layouts/CanonicalLayout.astro";
+import type { ProjectEntry } from "../lib/content-manifest";
+
+interface Props {
+    project: ProjectEntry;
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const host = new URL(data.destinationUrl!).host;
+const meta = [data.year, data.listingCategory, data.listingSubtitle].filter(Boolean).join(" · ");
+---
+
+<CanonicalLayout
+    titleSuffix={data.title}
+    description={data.summary}
+    keywords={["Jason Tse", data.title, data.listingSubtitle].filter(Boolean).join(", ")}
+    author="Jason Tse"
+    activeNav="projects"
+    extraStylesheets={["css/project-discovery.css", "css/project-concise.css"]}
+>
+    <main class="project-discovery project-concise">
+        <a class="project-switch" href="all-projects.html"><span aria-hidden="true">←</span> All projects</a>
+        <article class="concise-layout">
+            <img class="project-image" src={data.listingImage} alt={data.listingImageAlt} />
+            <div class="concise-copy">
+                <p class="concise-meta">{meta}</p>
+                <h1>{data.title}</h1>
+                <p class="concise-intro">{data.summary}</p>
+                <dl>
+                    <div><dt>My contribution</dt><dd>{data.contributionSummary}</dd></div>
+                    <div><dt>Context</dt><dd>{data.contextSummary}</dd></div>
+                </dl>
+                {project.body?.trim() && <div class="concise-notes"><slot /></div>}
+                <a class="concise-cta" href={data.destinationUrl} target="_blank" rel="noopener noreferrer">
+                    View the official {data.destinationPublisher} {data.destinationCtaLabel}
+                    <span aria-hidden="true">↗</span>
+                    <span class="concise-hidden">{` on ${data.destinationPublisher}, ${host}, opens in a new tab`}</span>
+                </a>
+                <p class="concise-footnote">Opens the official {data.destinationPublisher} site at {host} in a new tab.</p>
+            </div>
+        </article>
+    </main>
+</CanonicalLayout>

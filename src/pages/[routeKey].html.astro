@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
+import ConciseProjectDetailPage from "../components/ConciseProjectDetailPage.astro";
 import ProjectDetailPage from "../components/ProjectDetailPage.astro";
 import type { ProjectEntry } from "../lib/content-manifest";
 import { buildProjectDetailNavByRouteKey, type ProjectDetailNav } from "../lib/project-detail-nav";
@@ -14,7 +15,7 @@ export async function getStaticPaths() {
     const detailNavByRouteKey = buildProjectDetailNavByRouteKey(projects);
 
     return projects
-        .filter((entry) => entry.data.status === "migrated")
+        .filter((entry) => entry.data.status === "migrated" || entry.data.entryKind === "external")
         .map((entry) => {
             const detailNav = detailNavByRouteKey.get(entry.data.routeKey);
 
@@ -29,6 +30,12 @@ const { project, detailNav } = Astro.props;
 const { Content } = await render(project);
 ---
 
-<ProjectDetailPage project={project} detailNav={detailNav}>
-    <Content />
-</ProjectDetailPage>
+{project.data.entryKind === "external" ? (
+    <ConciseProjectDetailPage project={project}>
+        <Content />
+    </ConciseProjectDetailPage>
+) : (
+    <ProjectDetailPage project={project} detailNav={detailNav}>
+        <Content />
+    </ProjectDetailPage>
+)}

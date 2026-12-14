@@ -96,7 +96,7 @@ test("Home, detail, and archive navigation return to the approved projects listi
     await expect(page.locator(cardSelector)).toHaveCount(3);
     await page.locator(".project-switch").click();
     await expect(page).toHaveURL(new URL("all-projects.html", baseURL).href);
-    await expect(page.locator(".project-archive .project-card")).toHaveCount(7);
+    await expect(page.locator(".project-archive .project-card")).toHaveCount(8);
     await page.locator(".project-switch").click();
     await expect(page.locator(cardSelector)).toHaveCount(3);
     await expect(page).toHaveURL(new URL("projects.html", baseURL).href);

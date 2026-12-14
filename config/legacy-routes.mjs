@@ -8,7 +8,8 @@ export const astroManagedProjectRoutes = [
     "/pbc.html",
     "/tagit.html",
     "/falseawakening.html",
-    "/runvendor.html"
+    "/runvendor.html",
+    "/mint.html"
 ];
 export const astroManagedRoutes = [
     ...astroManagedCanonicalRoutes,

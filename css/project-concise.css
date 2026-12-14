@@ -1,0 +1,72 @@
+/* The discovery canvas supplies the tokens, title scale and back pill. */
+.concise-layout {
+    display: grid;
+    align-items: start;
+    gap: 24px;
+    margin-top: 32px;
+}
+.project-concise .project-image { border-radius: 16px; }
+.concise-copy { min-width: 0; }
+.project-concise .concise-meta {
+    margin-bottom: 12px;
+    color: var(--project-accent-ink);
+    font: 700 13px/1.45 Arial, Helvetica, sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.project-concise .concise-intro {
+    margin-top: 18px;
+    font: 400 18px/1.5 Arial, Helvetica, sans-serif;
+}
+.concise-copy dl {
+    margin: 24px 0;
+    border-bottom: 1px solid var(--project-rule);
+}
+.concise-copy dl > div {
+    display: grid;
+    grid-template-columns: min(130px, 34%) 1fr;
+    gap: 8px;
+    border-top: 1px solid var(--project-rule);
+    padding: 14px 0;
+}
+.concise-copy dt, .project-concise .concise-footnote {
+    color: var(--project-muted);
+    font: 400 13px/1.5 Arial, Helvetica, sans-serif;
+}
+.concise-copy dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+.concise-notes p { margin-bottom: 20px; font: inherit; }
+.project-concise .concise-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: var(--project-ink);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.project-concise .concise-cta:hover { text-decoration: underline; text-underline-offset: 3px; }
+.project-concise .concise-footnote { margin-top: 10px; }
+.concise-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+@media (min-width: 1025px) {
+    .concise-layout {
+        max-width: 1040px;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 40px;
+    }
+}

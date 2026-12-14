@@ -20,6 +20,25 @@ const { archive } = await getProjectDiscovery();
             <h1>All projects</h1>
             <ProjectSwitch back />
         </header>
+        <aside class="design-preview-note" aria-label="Design preview notes">
+            <strong>JCR-183 design preview</strong> — Richualist Mint and SaltStone are the only concise entries.
+            Their rows look and work exactly like case-study rows. Each opens a two-column page with a required
+            thumbnail on the left, project details and an official site link on the right.
+            The thumbnails, years and copy are placeholders. We removed the duplicate Cat.AI entry
+            because Cat.AI remains a long-form case study.
+        </aside>
+        <style is:global>
+            .design-preview-note {
+                margin: 0 0 22px;
+                padding: 14px 18px;
+                border: 1px dashed color-mix(in srgb, var(--jason-accent, #ff6200) 55%, white);
+                border-radius: 12px;
+                background: color-mix(in srgb, var(--jason-accent, #ff6200) 6%, white);
+                color: #5d5855;
+                font: 400 13.5px/1.55 Arial, Helvetica, sans-serif;
+            }
+            .design-preview-note strong { color: #191919; }
+        </style>
         <div class="project-filters" hidden>
             <div class="project-filter-group" role="group" aria-label="Filter projects by discipline">
                 <button type="button" data-filter="all" aria-pressed="true">All</button>

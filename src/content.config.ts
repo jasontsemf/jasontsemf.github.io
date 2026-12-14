@@ -122,8 +122,8 @@ const projects = defineCollection({
             listingCategory: z.enum(["Client work", "Earlier work", "Side projects"]).optional(),
             listingTitle: z.string().trim().min(1).max(120).optional(),
             listingSubtitle: z.string().trim().min(1).max(160).optional(),
-            listingImage: z.string().trim().min(1).max(300).optional(),
-            listingImageAlt: z.string().trim().min(1).max(120).optional(),
+            listingImage: z.string().trim().min(1).max(300),
+            listingImageAlt: z.string().trim().min(1).max(120),
             listingHref: z
                 .string()
                 .trim()
@@ -132,6 +132,18 @@ const projects = defineCollection({
                     "listingHref must be '<name>.html', '/<name>.html', or an absolute http(s) URL."
                 )
                 .optional(),
+            // Concise external projects have a dedicated local page and one authoritative destination.
+            entryKind: z.enum(["case-study", "external"]).default("case-study"),
+            destinationUrl: z
+                .string()
+                .trim()
+                .url()
+                .regex(/^https:\/\/\S+$/, "destinationUrl must be an authoritative HTTPS URL.")
+                .optional(),
+            destinationPublisher: z.string().trim().min(1).max(80).optional(),
+            destinationCtaLabel: z.enum(["project", "product", "site"]).optional(),
+            contributionSummary: z.string().trim().min(10).max(600).optional(),
+            contextSummary: z.string().trim().min(10).max(600).optional(),
             listingOrder: z.number().int().min(0).max(999).default(999),
             detailNavOrder: z.number().int().min(0).max(999).optional(),
             tags: z.array(z.string().trim().min(1).max(32)).max(12).default([]),
@@ -185,14 +197,6 @@ const projects = defineCollection({
                 });
             }
 
-            if (data.listingOrder < 999 && !data.listingImage) {
-                ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    path: ["listingImage"],
-                    message: "Projects shown in the listing (listingOrder < 999) must define listingImage."
-                });
-            }
-
             if (data.listingOrder < 999 && !data.listingSubtitle) {
                 ctx.addIssue({
                     code: z.ZodIssueCode.custom,
@@ -213,24 +217,25 @@ const projects = defineCollection({
                 ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["hiddenFromDiscovery"], message: "Featured case studies cannot be hidden from discovery." });
             }
 
+            const externalFields = ["destinationUrl", "destinationPublisher", "destinationCtaLabel", "contributionSummary", "contextSummary"] as const;
+            if (data.entryKind === "external") {
+                for (const key of externalFields) {
+                    if (!data[key]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message: "External entries require this field." });
+                }
+            } else if (externalFields.some((key) => data[key])) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["entryKind"], message: "Only external entries may define destination or contribution fields." });
+            }
+
             if (data.archivePeriod !== undefined) {
                 if (Math.floor(data.archivePeriod / 100) !== data.year) {
                     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["archivePeriod"], message: "The archive period must match the project year." });
                 }
-                for (const key of ["listingImage", "listingImageAlt", "listingSubtitle", "listingHook"] as const) {
+                for (const key of ["listingSubtitle", "listingHook"] as const) {
                     if (!data[key]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message: "Archive case studies require this field." });
                 }
                 if (data.disciplines.length === 0 || new Set(data.disciplines).size !== data.disciplines.length) {
                     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["disciplines"], message: "Archive case studies require at least one discipline, without duplicates." });
                 }
-            }
-
-            if (data.listingImageAlt && !data.listingImage) {
-                ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    path: ["listingImageAlt"],
-                    message: "listingImageAlt requires listingImage."
-                });
             }
         })
 });

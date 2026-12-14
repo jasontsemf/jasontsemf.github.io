@@ -29,7 +29,7 @@
     border-top: 1px solid var(--project-rule);
     padding: 14px 0;
 }
-.concise-copy dt, .project-concise .concise-footnote {
+.concise-copy dt {
     color: var(--project-muted);
     font: 400 13px/1.5 Arial, Helvetica, sans-serif;
 }
@@ -54,7 +54,6 @@
     text-decoration: none;
 }
 .project-concise .concise-cta:hover { text-decoration: underline; text-underline-offset: 3px; }
-.project-concise .concise-footnote { margin-top: 10px; }
 .concise-hidden {
     position: absolute;
     width: 1px;

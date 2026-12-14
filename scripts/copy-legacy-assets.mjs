@@ -1,4 +1,4 @@
-import { access, cp, mkdir, rm } from "node:fs/promises";
+import { access, cp, mkdir, readFile, rm, rmdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
     astroManagedRoutes,
@@ -38,16 +38,11 @@ async function normalizeAstroCanonicalRoute(route) {
     }
 
     const canonicalPath = path.join(distDir, routeToDistPath(route));
-    const astroHtmlExtensionPath = `${canonicalPath}.html`;
-
-    if (!(await pathExists(astroHtmlExtensionPath))) {
-        return false;
-    }
-
-    await rm(canonicalPath, { recursive: true, force: true });
-    await mkdir(path.dirname(canonicalPath), { recursive: true });
-    await cp(astroHtmlExtensionPath, canonicalPath);
-    await rm(astroHtmlExtensionPath, { recursive: true, force: true });
+    const indexPath = path.join(canonicalPath, "index.html");
+    const html = await readFile(indexPath);
+    await rm(indexPath);
+    await rmdir(canonicalPath);
+    await writeFile(canonicalPath, html);
     return true;
 }
 

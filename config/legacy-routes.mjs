@@ -13,7 +13,10 @@ export const astroManagedProjectRoutes = [
 export const astroManagedRoutes = [
     ...astroManagedCanonicalRoutes,
     ...astroManagedRedirectRoutes,
-    ...astroManagedProjectRoutes
+    ...astroManagedProjectRoutes,
+    // JCR-183 preview pages use the same flat HTML output as migrated projects.
+    "/salt-stone.html",
+    "/mint.html"
 ];
 
 export const rootLegacyRoutes = [
@@ -50,6 +53,8 @@ export const passthroughEntries = [
     { from: "css", to: "css" },
     { from: "js", to: "js" },
     { from: "images", to: "images" },
+    // Restore preview art after the legacy images directory replaces Astro’s output.
+    { from: "public/images/projects/placeholders", to: "images/projects/placeholders" },
     { from: "fonts", to: "fonts" },
     { from: "download", to: "download" },
     { from: "project", to: "project" },

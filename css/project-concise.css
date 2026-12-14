@@ -9,7 +9,7 @@
 .concise-copy { min-width: 0; }
 .project-concise .concise-meta {
     margin-bottom: 12px;
-    color: var(--project-accent);
+    color: var(--project-accent-ink);
     font: 700 13px/1.45 Arial, Helvetica, sans-serif;
     letter-spacing: .08em;
     text-transform: uppercase;

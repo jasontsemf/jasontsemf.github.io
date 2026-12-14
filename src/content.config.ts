@@ -132,7 +132,7 @@ const projects = defineCollection({
                     "listingHref must be '<name>.html', '/<name>.html', or an absolute http(s) URL."
                 )
                 .optional(),
-            // JCR-183 design preview: external-only concise entries.
+            // Concise external projects have a dedicated local page and one authoritative destination.
             entryKind: z.enum(["case-study", "external"]).default("case-study"),
             destinationUrl: z
                 .string()

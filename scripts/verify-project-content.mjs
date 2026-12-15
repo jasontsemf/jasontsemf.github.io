@@ -28,11 +28,12 @@ function decodeHtmlEntities(text) {
 }
 
 function extractCards(main) {
-    return [...main.matchAll(/<li([^>]*)>\s*<a class="project-card" href="([^"]+)"[^>]*>\s*<img class="project-image" src="([^"]+)" alt="([^"]+)"[^>]*>\s*<div class="project-caption">\s*<div class="project-identification">\s*<div class="project-title-line">\s*<h2[^>]*>([^<]+)<\/h2>\s*(?:<time datetime="(\d{4})">\d{4}<\/time>\s*)?<\/div>\s*<p class="project-keywords">([^<]+)<\/p>\s*<\/div>\s*<p class="project-hook">([^<]+)<\/p>/g)].map(
+    // Concise external entries may render text-first (no <img>) when no thumbnail is cleared.
+    return [...main.matchAll(/<li([^>]*)>\s*<a class="project-card(?: project-card--text)?" href="([^"]+)"[^>]*>\s*(?:<img class="project-image" src="([^"]+)" alt="([^"]+)"[^>]*>)?\s*<div class="project-caption">\s*<div class="project-identification">\s*<div class="project-title-line">\s*<h2[^>]*>([^<]+)<\/h2>\s*(?:<time datetime="(\d{4})">\d{4}<\/time>\s*)?<\/div>\s*<p class="project-keywords">([^<]+)<\/p>\s*<\/div>\s*<p class="project-hook">([^<]+)<\/p>/g)].map(
         ([, attrs, href, image, alt, title, year, keywords, hook]) => ({
             href: decodeHtmlEntities(href),
-            image: decodeHtmlEntities(image),
-            alt: decodeHtmlEntities(alt),
+            image: image ? decodeHtmlEntities(image) : undefined,
+            alt: alt ? decodeHtmlEntities(alt) : undefined,
             title: renderedText(decodeHtmlEntities(title)),
             year: year ? Number(year) : undefined,
             keywords: renderedText(decodeHtmlEntities(keywords)),
@@ -121,8 +122,8 @@ for (const [page, heading, companion, entries, isArchive] of [
     }
     const expected = entries.map((data) => ({
         href: data.route.trim(),
-        image: data.listingImage.trim(),
-        alt: data.listingImageAlt.trim(),
+        image: data.listingImage?.trim(),
+        alt: data.listingImageAlt?.trim(),
         title: renderedText(data.listingTitle ?? data.title),
         year: data.year,
         keywords: renderedText(data.listingSubtitle),

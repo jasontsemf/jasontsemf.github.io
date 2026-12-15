@@ -68,4 +68,5 @@
         grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
         gap: 40px;
     }
+    .concise-layout--text { max-width: 760px; grid-template-columns: minmax(0, 1fr); }
 }

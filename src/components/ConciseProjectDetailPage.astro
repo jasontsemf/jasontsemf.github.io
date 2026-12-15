@@ -22,8 +22,8 @@ const meta = [data.year, data.listingCategory, data.listingSubtitle].filter(Bool
 >
     <main class="project-discovery project-concise">
         <a class="project-switch" href="all-projects.html"><span aria-hidden="true">←</span> All projects</a>
-        <article class="concise-layout">
-            <img class="project-image" src={data.listingImage} alt={data.listingImageAlt} />
+        <article class:list={["concise-layout", { "concise-layout--text": !data.listingImage }]}>
+            {data.listingImage && <img class="project-image" src={data.listingImage} alt={data.listingImageAlt} />}
             <div class="concise-copy">
                 <p class="concise-meta">{meta}</p>
                 <h1>{data.title}</h1>

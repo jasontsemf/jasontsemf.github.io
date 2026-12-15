@@ -12,8 +12,10 @@ const titleId = `project-title-${project.routeKey}`;
 ---
 
 <li data-period={archive ? project.archivePeriod : undefined} data-topics={archive ? project.disciplines.join(" ") : undefined}>
-    <a class="project-card" href={project.route} aria-labelledby={titleId}>
-        <img class="project-image" src={project.listingImage} alt={project.listingImageAlt} loading={lead ? "eager" : "lazy"} decoding="async" />
+    <a class:list={["project-card", { "project-card--text": !project.listingImage }]} href={project.route} aria-labelledby={titleId}>
+        {project.listingImage && (
+            <img class="project-image" src={project.listingImage} alt={project.listingImageAlt} loading={lead ? "eager" : "lazy"} decoding="async" />
+        )}
         <div class="project-caption">
             <div class="project-identification">
                 <div class="project-title-line">

@@ -12,7 +12,8 @@ export const astroManagedProjectRoutes = [
     "/mint.html",
     "/saltstone.html",
     "/medlocker.html",
-    "/stickerbox.html"
+    "/stickerbox.html",
+    "/neuma.html"
 ];
 export const astroManagedRoutes = [
     ...astroManagedCanonicalRoutes,

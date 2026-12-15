@@ -181,6 +181,7 @@
     border-bottom: 1px solid var(--project-rule);
 }
 .project-archive .project-card:hover { background: color-mix(in srgb, var(--project-accent) 7%, white); }
+.project-archive .project-card--text { grid-template-columns: minmax(0, 1fr) auto; }
 .project-archive .project-image { aspect-ratio: 16 / 10; border-radius: 11px; }
 .project-archive .project-title-line { justify-content: flex-start; flex-wrap: wrap; column-gap: 12px; }
 .project-archive h2 { font-size: 18px; }
@@ -255,6 +256,13 @@
     .project-archive .project-title-line time, .project-archive .project-keywords { color: #6f6965; }
     .project-archive .project-keywords { margin-top: 4px; }
     .project-archive .project-hook { grid-area: summary; margin: 0; font-size: 14px; line-height: 1.5; color: #625c58; }
+    .project-archive .project-card--text {
+        /* Text-first rows drop the thumbnail column entirely. */
+        grid-template:
+            "identification" auto
+            "summary" auto / minmax(0, 1fr);
+    }
+    .project-archive .project-card--text .project-identification { padding-block-start: 0; }
     .project-row-arrow { display: none; }
 }
 @media (max-width: 374px) {

@@ -122,8 +122,9 @@ const projects = defineCollection({
             listingCategory: z.enum(["Client work", "Earlier work", "Side projects"]).optional(),
             listingTitle: z.string().trim().min(1).max(120).optional(),
             listingSubtitle: z.string().trim().min(1).max(160).optional(),
-            listingImage: z.string().trim().min(1).max(300),
-            listingImageAlt: z.string().trim().min(1).max(120),
+            // Concise external entries may ship text-first when no thumbnail is cleared.
+            listingImage: z.string().trim().min(1).max(300).optional(),
+            listingImageAlt: z.string().trim().min(1).max(120).optional(),
             listingHref: z
                 .string()
                 .trim()
@@ -215,6 +216,14 @@ const projects = defineCollection({
 
             if (data.featured && data.hiddenFromDiscovery) {
                 ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["hiddenFromDiscovery"], message: "Featured case studies cannot be hidden from discovery." });
+            }
+
+            if ((data.listingImage === undefined) !== (data.listingImageAlt === undefined)) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["listingImageAlt"], message: "listingImage and listingImageAlt must be defined together." });
+            }
+
+            if (data.entryKind !== "external" && data.listingImage === undefined) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["listingImage"], message: "Only external entries may omit listingImage." });
             }
 
             const externalFields = ["destinationUrl", "destinationPublisher", "destinationCtaLabel", "contributionSummary", "contextSummary"] as const;

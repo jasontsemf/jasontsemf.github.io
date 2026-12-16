@@ -25,7 +25,7 @@ test("approved glass cards keep their layout, labels, image loading, and canonic
     const cards = page.locator(cardSelector);
     await expect(cards).toHaveCount(3);
     await expect(cards.locator("h2")).toHaveText(["Stickerbox", "Cat.AI", "🖱 OptiMice"]);
-    await expect(cards.locator(".project-selected-pill")).toHaveText(["In-house work", "Client work", "Earlier work"]);
+    await expect(cards.locator(".project-selected-pill")).toHaveText(["Startup", "Client work", "Earlier work"]);
     await expect(cards.locator("time")).toHaveText(["2025", "2023", "2021"]);
     await page.evaluate(() => document.fonts.ready);
     const [lead, ...secondary] = await cards.evaluateAll((elements) => elements.map((card) => {
@@ -63,6 +63,10 @@ test("approved glass cards keep their layout, labels, image loading, and canonic
         if (index === 0) {
             await expect(image).toHaveAttribute("src", "project/stickerbox/stickerbox-listing.webp");
             expect(await image.evaluate((img) => [img.naturalWidth, img.naturalHeight])).toEqual([1024, 1024]);
+            await expect(image).toHaveCSS("object-fit", isMobile ? "contain" : "cover");
+            const imageTop = await image.evaluate((img) => img.getBoundingClientRect().top - img.parentElement.getBoundingClientRect().top);
+            if (isMobile) expect(imageTop).toBeLessThan(0);
+            else expect(imageTop).toBe(0);
         }
     }
     await expect(cards.getByText(/view case study/i)).toHaveCount(0);

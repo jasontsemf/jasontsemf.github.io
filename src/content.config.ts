@@ -119,7 +119,7 @@ const projects = defineCollection({
             archivePeriod: z.number().int().refine((value) => /^(20\d{2}|2100)(0[1-9]|1[0-2])$/.test(String(value)), "Use a YYYYMM sort period.").optional(),
             disciplines: z.array(z.enum(["embedded", "physical", "interactive"])).default([]),
             listingHook: summarySchema.optional(),
-            listingCategory: z.enum(["Client work", "In-house work", "Earlier work", "Side projects"]).optional(),
+            listingCategory: z.enum(["Client work", "Startup", "Earlier work", "Side projects"]).optional(),
             listingTitle: z.string().trim().min(1).max(120).optional(),
             listingSubtitle: z.string().trim().min(1).max(160).optional(),
             // Concise external entries may ship text-first when no thumbnail is cleared.

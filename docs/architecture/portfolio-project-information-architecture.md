@@ -13,7 +13,7 @@ The site has two views of one Astro `projects` collection, not two exclusive set
 | Entry point | Current behavior |
 | --- | --- |
 | Global **Projects** navigation | Opens `/projects.html`. All projects is not a separate global navigation item. |
-| **Selected projects** (`/projects.html`) | Curated, editorial order with a hard cap of three entries. Hapiko/Stickerbox leads, followed by Cat.AI and OptiMice. The header links to All projects. |
+| **Selected projects** (`/projects.html`) | Curated, editorial order with a hard cap of three entries. Hapiko/Stickerbox leads, followed by Neuma and Cat.AI. The header links to All projects. |
 | **All projects** (`/all-projects.html`) | A single list of 11 projects. Defaults to newest first, offers oldest first, and filters by discipline: Embedded & electronics, Physical design, and Interactive. There are no public groups by age or work context. The header links back to Selected projects. |
 
 Both views keep visible project titles, years, and keywords. Sort and filter choices are reflected in the All projects URL; the complete default list is readable without JavaScript. Responsive layouts keep the same labels and destinations.
@@ -22,13 +22,15 @@ Both views keep visible project titles, years, and keywords. Sort and filter cho
 
 **2026-12-16 (JCR-186):** Jason Tse selected the concise Hapiko/Stickerbox entry shipped in JCR-184 to lead. BinWatch moved to All projects only; its detail route is unchanged. The three-entry cap and archive inventory are unchanged.
 
+**2026-12-16 (JCR-187):** Jason Tse selected the concise Neuma entry shipped in JCR-185 for the second slot, with a Startup badge. Cat.AI moved to third, and OptiMice moved to All projects only. The three-entry cap, 11-project archive, and detail routes are unchanged.
+
 | Project | Selected projects | All projects | Canonical detail route |
 | --- | --- | --- | --- |
 | Hapiko/Stickerbox | First | Listed | `/stickerbox.html` |
-| Cat.AI | Second | Listed | `/cat-ai.html` |
-| OptiMice | Third | Listed | `/optimice.html` |
+| Neuma | Second | Listed | `/neuma.html` |
+| Cat.AI | Third | Listed | `/cat-ai.html` |
+| OptiMice | Not selected | Listed | `/optimice.html` |
 | BinWatch | Not selected | Listed | `/binwatch.html` |
-| Neuma | Not selected | Listed | `/neuma.html` |
 | The Mint | Not selected | Listed | `/mint.html` |
 | Salt Stone | Not selected | Listed | `/saltstone.html` |
 | MedLocker | Not selected | Listed | `/medlocker.html` |

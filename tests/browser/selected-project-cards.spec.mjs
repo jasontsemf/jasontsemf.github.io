@@ -24,9 +24,9 @@ test("approved glass cards keep their layout, labels, image loading, and canonic
     await page.goto("/projects.html");
     const cards = page.locator(cardSelector);
     await expect(cards).toHaveCount(3);
-    await expect(cards.locator("h2")).toHaveText(["Stickerbox", "Cat.AI", "🖱 OptiMice"]);
-    await expect(cards.locator(".project-selected-pill")).toHaveText(["Startup", "Client work", "Earlier work"]);
-    await expect(cards.locator("time")).toHaveText(["2025", "2023", "2021"]);
+    await expect(cards.locator("h2")).toHaveText(["Stickerbox", "Neuma", "Cat.AI"]);
+    await expect(cards.locator(".project-selected-pill")).toHaveText(["Startup", "Startup", "Client work"]);
+    await expect(cards.locator("time")).toHaveText(["2025", "2024", "2023"]);
     await page.evaluate(() => document.fonts.ready);
     const [lead, ...secondary] = await cards.evaluateAll((elements) => elements.map((card) => {
         const { width, height } = card.getBoundingClientRect();
@@ -53,18 +53,21 @@ test("approved glass cards keep their layout, labels, image loading, and canonic
         };
     }));
     for (const metric of metrics) expect(metric).toEqual({ gap: 10, rowGap: "4px", columnGap: "8px", hookInsideCard: true, pillColor: "rgb(255, 255, 255)" });
-    for (const [index, route] of ["/stickerbox.html", "/cat-ai.html", "/optimice.html"].entries()) {
+    for (const [index, route] of ["/stickerbox.html", "/neuma.html", "/cat-ai.html"].entries()) {
         await expect(cards.nth(index)).toHaveAttribute("href", route);
         await expect(cards.nth(index)).not.toHaveAttribute("target", "_blank");
         const image = cards.nth(index).locator("img");
         await expect(image).toHaveAttribute("loading", index === 0 ? "eager" : "lazy");
         await image.scrollIntoViewIfNeeded();
         await expect.poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+        await expect(image).toHaveCSS("object-fit", "cover");
+        await expect(image).toHaveCSS("top", index === 0 && isMobile ? "-48px" : "0px");
         if (index === 0) {
             await expect(image).toHaveAttribute("src", "project/stickerbox/stickerbox-listing.webp");
             expect(await image.evaluate((img) => [img.naturalWidth, img.naturalHeight])).toEqual([1024, 1024]);
-            await expect(image).toHaveCSS("object-fit", "cover");
-            await expect(image).toHaveCSS("top", isMobile ? "-48px" : "0px");
+        } else if (route === "/neuma.html") {
+            await expect(image).toHaveAttribute("src", "project/neuma/neuma-listing.jpg");
+            expect(await image.evaluate((img) => [img.naturalWidth, img.naturalHeight])).toEqual([1200, 772]);
         }
     }
     await expect(cards.getByText(/view case study/i)).toHaveCount(0);
@@ -122,6 +125,8 @@ test("Home, detail, and archive navigation return to the approved projects listi
     await expect(page.getByRole("status")).toHaveText("11 projects");
     await expect(archiveCards.filter({ hasText: "BinWatch" })).toHaveAttribute("href", "/binwatch.html");
     await expect(archiveCards.filter({ hasText: "Stickerbox" })).toHaveAttribute("href", "/stickerbox.html");
+    await expect(archiveCards.filter({ hasText: "Neuma" })).toHaveAttribute("href", "/neuma.html");
+    await expect(archiveCards.filter({ hasText: "OptiMice" })).toHaveAttribute("href", "/optimice.html");
     await page.locator(".project-switch").click();
     await expect(page.locator(cardSelector)).toHaveCount(3);
     await expect(page).toHaveURL(new URL("projects.html", baseURL).href);

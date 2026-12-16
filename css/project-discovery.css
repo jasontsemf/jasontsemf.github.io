@@ -146,21 +146,9 @@
     .project-selected > li { display: grid; }
     .project-selected > li:first-child .project-selected-card h2 { font-size: clamp(28px, 8vw, 38px); }
 
-    /* Match the photo's background and lift the printer above the keyword chips. */
+    /* Nudge the photo up without changing its scale; match the exposed background. */
     .project-discovery .project-selected-card[href="/stickerbox.html"] { background: #f5f5f5; }
-    .project-selected-card[href="/stickerbox.html"] .project-selected-image {
-        top: -30%;
-        object-fit: contain;
-        object-position: center top;
-    }
-}
-@media (max-width: 390px) {
-    /* Wrapped chips sit higher on narrow phones, so give the photo less height. */
-    .project-selected-card[href="/stickerbox.html"] .project-selected-image {
-        top: -76px;
-        height: clamp(212px, calc(100vw - 135px), 250px);
-        object-position: 65% top;
-    }
+    .project-selected-card[href="/stickerbox.html"] .project-selected-image { top: -24px; }
 }
 
 .project-filters, .project-filter-group, .project-controls { display: flex; flex-wrap: wrap; align-items: center; }

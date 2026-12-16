@@ -64,7 +64,7 @@ test("approved glass cards keep their layout, labels, image loading, and canonic
             await expect(image).toHaveAttribute("src", "project/stickerbox/stickerbox-listing.webp");
             expect(await image.evaluate((img) => [img.naturalWidth, img.naturalHeight])).toEqual([1024, 1024]);
             await expect(image).toHaveCSS("object-fit", "cover");
-            await expect(image).toHaveCSS("top", isMobile ? "-24px" : "0px");
+            await expect(image).toHaveCSS("top", isMobile ? "-48px" : "0px");
         }
     }
     await expect(cards.getByText(/view case study/i)).toHaveCount(0);

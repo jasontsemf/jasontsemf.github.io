@@ -148,7 +148,7 @@
 
     /* Nudge the photo up without changing its scale; match the exposed background. */
     .project-discovery .project-selected-card[href="/stickerbox.html"] { background: #f5f5f5; }
-    .project-selected-card[href="/stickerbox.html"] .project-selected-image { top: -24px; }
+    .project-selected-card[href="/stickerbox.html"] .project-selected-image { top: -48px; }
 }
 
 .project-filters, .project-filter-group, .project-controls { display: flex; flex-wrap: wrap; align-items: center; }

@@ -12,7 +12,8 @@ function toProjectHref(entry: ProjectEntry): string {
 
 function getOrderedListedProjects(projects: ProjectEntry[]): ProjectEntry[] {
     return [...projects]
-        .filter((entry) => entry.data.listingOrder < 999)
+        // Concise entries do not render the previous/next controls.
+        .filter((entry) => entry.data.entryKind === "case-study" && entry.data.listingOrder < 999)
         .sort((left, right) => {
             const orderDelta = left.data.listingOrder - right.data.listingOrder;
             if (orderDelta !== 0) {

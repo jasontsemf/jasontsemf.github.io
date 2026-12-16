@@ -32,6 +32,7 @@ test("approved glass cards keep their layout, labels, image loading, and canonic
         const { width, height } = card.getBoundingClientRect();
         return { width, height };
     }));
+    if (isMobile) expect(lead.height).toBe(330);
     for (const card of secondary) {
         if (isMobile) {
             expect(card).toEqual(lead);
@@ -44,18 +45,33 @@ test("approved glass cards keep their layout, labels, image loading, and canonic
         const keywords = card.querySelector(".project-selected-keywords");
         const hook = card.querySelector(".project-selected-hook");
         const style = getComputedStyle(keywords);
+        const chips = [...keywords.children].map((chip) => chip.getBoundingClientRect());
+        const bounds = keywords.getBoundingClientRect();
         return {
-            gap: hook.getBoundingClientRect().top - keywords.lastElementChild.getBoundingClientRect().bottom,
+            rows: new Set(chips.map((chip) => Math.round(chip.top - bounds.top))).size,
+            chipsFit: chips.every((chip) => chip.left >= bounds.left && chip.right <= bounds.right && chip.bottom <= bounds.bottom),
+            hookDisplay: getComputedStyle(hook).display,
+            gap: hook.getBoundingClientRect().top - chips.at(-1).bottom,
             rowGap: style.rowGap,
             columnGap: style.columnGap,
             hookInsideCard: hook.getBoundingClientRect().bottom <= card.getBoundingClientRect().bottom,
             pillColor: getComputedStyle(card.querySelector(".project-selected-pill")).color
         };
     }));
-    for (const metric of metrics) expect(metric).toEqual({ gap: 10, rowGap: "4px", columnGap: "8px", hookInsideCard: true, pillColor: "rgb(255, 255, 255)" });
-    for (const [index, route] of ["/stickerbox.html", "/neuma.html", "/cat-ai.html"].entries()) {
+    for (const metric of metrics) {
+        expect(metric).toMatchObject({ chipsFit: true, rowGap: "4px", columnGap: "8px", pillColor: "rgb(255, 255, 255)" });
+        if (isMobile) expect(metric).toMatchObject({ rows: 2, hookDisplay: "none" });
+        else expect(metric).toMatchObject({ hookDisplay: "block", gap: 10, hookInsideCard: true });
+    }
+    const expectedCards = [
+        ["/stickerbox.html", ["Production Firmware", "Connectivity", "OTA & Security", "Factory"]],
+        ["/neuma.html", ["Neural Sensing", "Hardware Integration", "Firmware"]],
+        ["/cat-ai.html", ["Edge AI", "PyTorch", "Quantization", "CNN Deployment"]]
+    ];
+    for (const [index, [route, chips]] of expectedCards.entries()) {
         await expect(cards.nth(index)).toHaveAttribute("href", route);
         await expect(cards.nth(index)).not.toHaveAttribute("target", "_blank");
+        await expect(cards.nth(index).locator(".project-selected-chip")).toHaveText(chips);
         const image = cards.nth(index).locator("img");
         await expect(image).toHaveAttribute("loading", index === 0 ? "eager" : "lazy");
         await image.scrollIntoViewIfNeeded();
@@ -127,6 +143,8 @@ test("Home, detail, and archive navigation return to the approved projects listi
     await expect(archiveCards.filter({ hasText: "Stickerbox" })).toHaveAttribute("href", "/stickerbox.html");
     await expect(archiveCards.filter({ hasText: "Neuma" })).toHaveAttribute("href", "/neuma.html");
     await expect(archiveCards.filter({ hasText: "OptiMice" })).toHaveAttribute("href", "/optimice.html");
+    await expect(archiveCards.filter({ hasText: "Stickerbox" }).locator(".project-hook")).toBeVisible();
+    await expect(archiveCards.filter({ hasText: "Neuma" }).locator(".project-hook")).toBeVisible();
     await page.locator(".project-switch").click();
     await expect(page.locator(cardSelector)).toHaveCount(3);
     await expect(page).toHaveURL(new URL("projects.html", baseURL).href);

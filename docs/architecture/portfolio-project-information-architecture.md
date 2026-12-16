@@ -18,6 +18,8 @@ The site has two views of one Astro `projects` collection, not two exclusive set
 
 Both views keep visible project titles, years, and keywords. Sort and filter choices are reflected in the All projects URL; the complete default list is readable without JavaScript. Responsive layouts keep the same labels and destinations.
 
+**2026-12-16 (JCR-188):** Jason Tse chose to hide one-line descriptions on mobile Selected cards and keep all tags visible, without scrolling. Stickerbox and Neuma use shorter labels so all three cards fit two tag rows at a 390 px viewport. Desktop Selected cards and the archive retain their one-line descriptions.
+
 ### Current placement
 
 **2026-12-16 (JCR-186):** Jason Tse selected the concise Hapiko/Stickerbox entry shipped in JCR-184 to lead. BinWatch moved to All projects only; its detail route is unchanged. The three-entry cap and archive inventory are unchanged.

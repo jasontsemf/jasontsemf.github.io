@@ -4,27 +4,34 @@
 - Decision: JCR-119
 - Implemented baseline: [PR #38](https://github.com/jasontsemf/jasontsemf.github.io/pull/38), merged to `dev` at `a448700`
 - Implementation follow-up: JCR-114
-- Last updated: 2026-12-12
+- Last updated: 2026-12-16
 
-## Implemented on `dev`
+## Discovery behavior
 
 The site has two views of one Astro `projects` collection, not two exclusive sets of projects. Selected projects also appear in All projects. Whether a project appears in discovery is separate from whether its existing detail URL works.
 
 | Entry point | Current behavior |
 | --- | --- |
 | Global **Projects** navigation | Opens `/projects.html`. All projects is not a separate global navigation item. |
-| **Selected projects** (`/projects.html`) | Curated, editorial order with a hard cap of three case studies. Cat.AI leads, followed by OptiMice and BinWatch. The header links to All projects. |
-| **All projects** (`/all-projects.html`) | A single list. Defaults to newest first, offers oldest first, and filters by discipline: Embedded & electronics, Physical design, and Interactive. There are no public groups by age or work context. The header links back to Selected projects. |
+| **Selected projects** (`/projects.html`) | Curated, editorial order with a hard cap of three entries. Hapiko/Stickerbox leads, followed by Cat.AI and OptiMice. The header links to All projects. |
+| **All projects** (`/all-projects.html`) | A single list of 11 projects. Defaults to newest first, offers oldest first, and filters by discipline: Embedded & electronics, Physical design, and Interactive. There are no public groups by age or work context. The header links back to Selected projects. |
 
-Both views keep visible project titles and keywords. Years are shown in All projects, not on Selected projects cards. Sort and filter choices are reflected in the All projects URL; the complete default list is readable without JavaScript. Responsive layouts keep the same labels and destinations.
+Both views keep visible project titles, years, and keywords. Sort and filter choices are reflected in the All projects URL; the complete default list is readable without JavaScript. Responsive layouts keep the same labels and destinations.
 
 ### Current placement
 
+**2026-12-16 (JCR-186):** Jason Tse selected the concise Hapiko/Stickerbox entry shipped in JCR-184 to lead. BinWatch moved to All projects only; its detail route is unchanged. The three-entry cap and archive inventory are unchanged.
+
 | Project | Selected projects | All projects | Canonical detail route |
 | --- | --- | --- | --- |
-| Cat.AI | First | Listed | `/cat-ai.html` |
-| OptiMice | Second | Listed | `/optimice.html` |
-| BinWatch | Third | Listed | `/binwatch.html` |
+| Hapiko/Stickerbox | First | Listed | `/stickerbox.html` |
+| Cat.AI | Second | Listed | `/cat-ai.html` |
+| OptiMice | Third | Listed | `/optimice.html` |
+| BinWatch | Not selected | Listed | `/binwatch.html` |
+| Neuma | Not selected | Listed | `/neuma.html` |
+| The Mint | Not selected | Listed | `/mint.html` |
+| Salt Stone | Not selected | Listed | `/saltstone.html` |
+| MedLocker | Not selected | Listed | `/medlocker.html` |
 | BankHeist | Not selected | Listed | `/bankheist.html` |
 | Printed Business Card | Not selected | Listed | `/pbc.html` |
 | Tagit | Not selected | Listed | `/tagit.html` |
@@ -33,12 +40,14 @@ Both views keep visible project titles and keywords. Years are shown in All proj
 
 ### Current data and routes
 
-- `src/content/projects/` is the source of truth. `src/lib/project-discovery.ts` derives both lists; do not duplicate project copy or placement in a page template. Cat.AI's selection is data, not a route-specific rule.
+- `src/content/projects/` is the source of truth. `src/lib/project-discovery.ts` derives both lists; do not duplicate project copy or placement in a page template. Selection is data, not a route-specific rule.
 - Discovery requires an `archivePeriod` and excludes records with `hiddenFromDiscovery`. Selected projects additionally require `featured: true` and use `listingOrder`. All projects sorts by `archivePeriod` (year and month), with stable ordering for ties, and uses `disciplines` for filtering. Older and newer sorts retain tie order.
-- Discovery cards currently use `project.route`; the schema still requires a local route for each record and listing media for dated discovery entries. The legacy `listingHref` field does not enable external-only cards on these two pages.
+- Discovery cards use the local `project.route`. Concise entries such as Stickerbox link to their authoritative external destination from that local detail page and do not participate in case-study pagination. The archive supports text-first concise entries; Stickerbox uses its existing listing image in both views.
 - Keep both discovery URLs, every detail URL in the table, and the existing `/portfolio.html` and `/work.html` compatibility behavior. Selecting, deselecting, or hiding a record is not a route migration. If a dedicated migration ever moves a URL, retain and test its redirect and canonical metadata.
 
-## Proposed follow-up for JCR-114
+## Historical proposal for JCR-114
+
+The proposal below predates the shipped concise detail pages and the JCR-186 placement decision. The current behavior and lineup are recorded above.
 
 Add concise entries without changing the approved discovery labels, routes, three-item cap, or chronological and discipline-based browsing. This is a model and rendering follow-up, not a second mockup or a change to the current inventory.
 
@@ -67,4 +76,4 @@ Add concise entries without changing the approved discovery labels, routes, thre
 3. Check both sorts and all discipline filters with representative full and concise entries; keep the list readable without JavaScript. Check keyboard focus, link names, visible publisher cues, responsive layouts, and no horizontal overflow.
 4. Update the authoring guide and cover the resulting schema and route behavior with automated checks in JCR-114. Run `npm run verify:ci` before integration.
 
-JCR-113 and [PR #23](https://github.com/jasontsemf/jasontsemf.github.io/pull/23) are historical design references. Their original labels, grouping, and route options are not implementation requirements. This revision documents what landed in PR #38 and scopes the assumptions still to be reviewed for JCR-114. It does not implement schema changes, add project entries, grant publication clearance, or change production.
+JCR-113 and [PR #23](https://github.com/jasontsemf/jasontsemf.github.io/pull/23) are historical design references. Their original labels, grouping, and route options are not implementation requirements.

@@ -24,9 +24,9 @@ test("approved glass cards keep exact spacing, labels, image loading, and canoni
     await page.goto("/projects.html");
     const cards = page.locator(cardSelector);
     await expect(cards).toHaveCount(3);
-    await expect(cards.locator("h2")).toHaveText(["Cat.AI", "🖱 OptiMice", "𝍄 BinWatch"]);
-    await expect(cards.locator(".project-selected-pill")).toHaveText(["Client work", "Earlier work", "Earlier work"]);
-    await expect(cards.locator("time")).toHaveText(["2023", "2021", "2020"]);
+    await expect(cards.locator("h2")).toHaveText(["Stickerbox", "Cat.AI", "🖱 OptiMice"]);
+    await expect(cards.locator(".project-selected-pill")).toHaveText(["Earlier work", "Client work", "Earlier work"]);
+    await expect(cards.locator("time")).toHaveText(["2025", "2023", "2021"]);
     const metrics = await cards.evaluateAll((elements) => elements.map((card) => {
         const keywords = card.querySelector(".project-selected-keywords");
         const hook = card.querySelector(".project-selected-hook");
@@ -40,10 +40,11 @@ test("approved glass cards keep exact spacing, labels, image loading, and canoni
         };
     }));
     for (const metric of metrics) expect(metric).toEqual({ gap: 10, rowGap: "4px", columnGap: "8px", hookInsideCard: true, pillColor: "rgb(255, 255, 255)" });
-    for (const [index, route] of ["/cat-ai.html", "/optimice.html", "/binwatch.html"].entries()) {
+    for (const [index, route] of ["/stickerbox.html", "/cat-ai.html", "/optimice.html"].entries()) {
         await expect(cards.nth(index)).toHaveAttribute("href", route);
         await expect(cards.nth(index)).not.toHaveAttribute("target", "_blank");
         const image = cards.nth(index).locator("img");
+        await expect(image).toHaveAttribute("loading", index === 0 ? "eager" : "lazy");
         await image.scrollIntoViewIfNeeded();
         await expect.poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
     }
@@ -90,13 +91,18 @@ test("Home, detail, and archive navigation return to the approved projects listi
     await expect(page).toHaveURL(new URL("projects.html", baseURL).href);
     await expect(page.locator(cardSelector)).toHaveCount(3);
     await page.locator(cardSelector).first().click();
-    await expect(page).toHaveURL(new URL("cat-ai.html", baseURL).href);
+    await expect(page).toHaveURL(new URL("stickerbox.html", baseURL).href);
+    await expect(page.getByRole("link", { name: /View the official Hapiko product/ })).toHaveAttribute("href", "https://stickerbox.com");
     await openMenu(page, isMobile);
     await page.locator("#jason-main-menu a").filter({ hasText: /^Projects$/ }).click();
     await expect(page.locator(cardSelector)).toHaveCount(3);
     await page.locator(".project-switch").click();
     await expect(page).toHaveURL(new URL("all-projects.html", baseURL).href);
-    await expect(page.locator(".project-archive .project-card")).toHaveCount(11);
+    const archiveCards = page.locator(".project-archive .project-card");
+    await expect(archiveCards).toHaveCount(11);
+    await expect(page.getByRole("status")).toHaveText("11 projects");
+    await expect(archiveCards.filter({ hasText: "BinWatch" })).toHaveAttribute("href", "/binwatch.html");
+    await expect(archiveCards.filter({ hasText: "Stickerbox" })).toHaveAttribute("href", "/stickerbox.html");
     await page.locator(".project-switch").click();
     await expect(page.locator(cardSelector)).toHaveCount(3);
     await expect(page).toHaveURL(new URL("projects.html", baseURL).href);

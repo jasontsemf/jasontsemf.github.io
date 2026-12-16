@@ -80,7 +80,9 @@
     text-decoration: none;
     transition: transform 220ms ease, box-shadow 220ms ease;
 }
-.project-selected > li:first-child .project-selected-card { min-height: 460px; }
+@media (width > 720px) {
+    .project-selected > li:first-child .project-selected-card { min-height: 460px; }
+}
 .project-selected-image {
     position: absolute;
     inset: 0;
@@ -140,8 +142,8 @@
     .project-discovery .project-selected-card:hover, .project-selected-card:hover .project-selected-image { transform: none; }
 }
 @media (max-width: 720px) {
-    .project-work.project-selected { grid-template-columns: minmax(0, 1fr); }
-    .project-selected > li:first-child .project-selected-card { min-height: 380px; }
+    .project-work.project-selected { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
+    .project-selected > li { display: grid; }
     .project-selected > li:first-child .project-selected-card h2 { font-size: clamp(28px, 8vw, 38px); }
 }
 

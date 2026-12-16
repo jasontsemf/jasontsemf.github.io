@@ -20,13 +20,26 @@ async function labels(card) {
     );
 }
 
-test("approved glass cards keep exact spacing, labels, image loading, and canonical links", async ({ page }) => {
+test("approved glass cards keep their layout, labels, image loading, and canonical links", async ({ page, isMobile }) => {
     await page.goto("/projects.html");
     const cards = page.locator(cardSelector);
     await expect(cards).toHaveCount(3);
     await expect(cards.locator("h2")).toHaveText(["Stickerbox", "Cat.AI", "🖱 OptiMice"]);
     await expect(cards.locator(".project-selected-pill")).toHaveText(["In-house work", "Client work", "Earlier work"]);
     await expect(cards.locator("time")).toHaveText(["2025", "2023", "2021"]);
+    await page.evaluate(() => document.fonts.ready);
+    const [lead, ...secondary] = await cards.evaluateAll((elements) => elements.map((card) => {
+        const { width, height } = card.getBoundingClientRect();
+        return { width, height };
+    }));
+    for (const card of secondary) {
+        if (isMobile) {
+            expect(card).toEqual(lead);
+        } else {
+            expect(lead.width).toBeGreaterThan(card.width);
+            expect(lead.height).toBeGreaterThan(card.height);
+        }
+    }
     const metrics = await cards.evaluateAll((elements) => elements.map((card) => {
         const keywords = card.querySelector(".project-selected-keywords");
         const hook = card.querySelector(".project-selected-hook");

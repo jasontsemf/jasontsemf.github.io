@@ -25,7 +25,7 @@ test("approved glass cards keep exact spacing, labels, image loading, and canoni
     const cards = page.locator(cardSelector);
     await expect(cards).toHaveCount(3);
     await expect(cards.locator("h2")).toHaveText(["Stickerbox", "Cat.AI", "🖱 OptiMice"]);
-    await expect(cards.locator(".project-selected-pill")).toHaveText(["Earlier work", "Client work", "Earlier work"]);
+    await expect(cards.locator(".project-selected-pill")).toHaveText(["In-house work", "Client work", "Earlier work"]);
     await expect(cards.locator("time")).toHaveText(["2025", "2023", "2021"]);
     const metrics = await cards.evaluateAll((elements) => elements.map((card) => {
         const keywords = card.querySelector(".project-selected-keywords");
@@ -47,6 +47,10 @@ test("approved glass cards keep exact spacing, labels, image loading, and canoni
         await expect(image).toHaveAttribute("loading", index === 0 ? "eager" : "lazy");
         await image.scrollIntoViewIfNeeded();
         await expect.poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+        if (index === 0) {
+            await expect(image).toHaveAttribute("src", "project/stickerbox/stickerbox-listing.webp");
+            expect(await image.evaluate((img) => [img.naturalWidth, img.naturalHeight])).toEqual([1024, 1024]);
+        }
     }
     await expect(cards.getByText(/view case study/i)).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

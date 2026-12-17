@@ -188,14 +188,11 @@
     .project-archive .project-meta { margin-left: auto; }
 }
 .project-category {
-    border: 1px solid var(--project-rule);
-    border-radius: 999px;
-    padding: 2px 9px;
-    color: var(--project-muted);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .06em;
     text-transform: uppercase;
+    color: var(--project-muted);
     white-space: nowrap;
 }
 .project-filters select {

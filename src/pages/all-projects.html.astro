@@ -39,11 +39,15 @@ const { archive } = await getProjectDiscovery();
             </select>
             <div class="project-controls">
                 <button type="button" id="project-sort" class="project-sort-toggle" aria-label="Sort: newest first" title="Sort: newest first">
-                    <svg class="project-sort-icon" data-order="newest" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
-                        <path d="M8 2.5v11m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    <svg class="project-sort-icon" data-order="newest" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                        <text x="0.5" y="8" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="700" fill="currentColor">A</text>
+                        <text x="0.5" y="15.5" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="700" fill="currentColor">Z</text>
+                        <path d="M11.5 3v10m0 0 2.5-2.5M11.5 13 9 10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
-                    <svg class="project-sort-icon" data-order="oldest" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false" hidden>
-                        <path d="M8 13.5v-11m0 0 4 4m-4-4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    <svg class="project-sort-icon" data-order="oldest" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" hidden>
+                        <text x="0.5" y="8" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="700" fill="currentColor">Z</text>
+                        <text x="0.5" y="15.5" font-family="Arial, Helvetica, sans-serif" font-size="8" font-weight="700" fill="currentColor">A</text>
+                        <path d="M11.5 13V3m0 0 2.5 2.5M11.5 3 9 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                 </button>
                 <p class="project-results" role="status" aria-atomic="true"></p>

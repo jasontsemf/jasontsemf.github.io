@@ -167,6 +167,7 @@
 .project-filter-group button:hover { border-color: var(--project-accent); }
 .project-filter-group button[aria-pressed="true"] { color: white; background: var(--project-ink); border-color: var(--project-ink); }
 .project-controls { gap: 8px 16px; }
+.project-controls .project-results { order: -1; }
 .project-controls label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 400; }
 .project-sort-toggle {
     display: inline-flex;
@@ -236,6 +237,7 @@
     .project-filter-group { display: none; }
     #project-discipline, #project-category { display: block; }
     .project-controls { display: contents; }
+    .project-controls .project-results { order: 0; }
     .project-sort-toggle { border-radius: 999px; }
     .project-filters select {
         appearance: none;

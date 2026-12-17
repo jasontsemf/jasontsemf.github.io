@@ -1,5 +1,7 @@
 import { getCollection } from "astro:content";
 
+export { projectCategories } from "./project-categories";
+
 export const projectTopics = {
     embedded: "Embedded & electronics",
     physical: "Physical design",

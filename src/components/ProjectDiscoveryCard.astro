@@ -11,7 +11,7 @@ const { project, archive = false, lead = false } = Astro.props;
 const titleId = `project-title-${project.routeKey}`;
 ---
 
-<li data-period={archive ? project.archivePeriod : undefined} data-topics={archive ? project.disciplines.join(" ") : undefined}>
+<li data-period={archive ? project.archivePeriod : undefined} data-topics={archive ? project.disciplines.join(" ") : undefined} data-category={archive ? project.listingCategory : undefined}>
     <a class:list={["project-card", { "project-card--text": !project.listingImage }]} href={project.route} aria-labelledby={titleId}>
         {project.listingImage && (
             <img class="project-image" src={project.listingImage} alt={project.listingImageAlt} loading={lead ? "eager" : "lazy"} decoding="async" />
@@ -20,7 +20,12 @@ const titleId = `project-title-${project.routeKey}`;
             <div class="project-identification">
                 <div class="project-title-line">
                     <h2 id={titleId}>{project.listingTitle ?? project.title}</h2>
-                    {archive && <time datetime={String(project.year)}>{project.year}</time>}
+                    {archive && (
+                        <span class="project-meta">
+                            <time datetime={String(project.year)}>{project.year}</time>
+                            {project.listingCategory && <span class="project-category">{project.listingCategory}</span>}
+                        </span>
+                    )}
                 </div>
                 <p class="project-keywords">{project.listingSubtitle}</p>
             </div>

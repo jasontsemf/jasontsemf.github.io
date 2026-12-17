@@ -29,8 +29,8 @@ function decodeHtmlEntities(text) {
 
 function extractCards(main) {
     // Concise external entries may render text-first (no <img>) when no thumbnail is cleared.
-    return [...main.matchAll(/<li([^>]*)>\s*<a class="project-card(?: project-card--text)?" href="([^"]+)"[^>]*>\s*(?:<img class="project-image" src="([^"]+)" alt="([^"]+)"[^>]*>)?\s*<div class="project-caption">\s*<div class="project-identification">\s*<div class="project-title-line">\s*<h2[^>]*>([^<]+)<\/h2>\s*(?:<time datetime="(\d{4})">\d{4}<\/time>\s*)?<\/div>\s*<p class="project-keywords">([^<]+)<\/p>\s*<\/div>\s*<p class="project-hook">([^<]+)<\/p>/g)].map(
-        ([, attrs, href, image, alt, title, year, keywords, hook]) => ({
+    return [...main.matchAll(/<li([^>]*)>\s*<a class="project-card(?: project-card--text)?" href="([^"]+)"[^>]*>\s*(?:<img class="project-image" src="([^"]+)" alt="([^"]+)"[^>]*>)?\s*<div class="project-caption">\s*<div class="project-identification">\s*<div class="project-title-line">\s*<h2[^>]*>([^<]+)<\/h2>\s*(?:<span class="project-meta">\s*<time datetime="(\d{4})">\d{4}<\/time>\s*(?:<span class="project-category">([^<]+)<\/span>)?\s*<\/span>\s*)?<\/div>\s*<p class="project-keywords">([^<]+)<\/p>\s*<\/div>\s*<p class="project-hook">([^<]+)<\/p>/g)].map(
+        ([, attrs, href, image, alt, title, year, category, keywords, hook]) => ({
             href: decodeHtmlEntities(href),
             image: image ? decodeHtmlEntities(image) : undefined,
             alt: alt ? decodeHtmlEntities(alt) : undefined,
@@ -39,7 +39,8 @@ function extractCards(main) {
             keywords: renderedText(decodeHtmlEntities(keywords)),
             hook: renderedText(decodeHtmlEntities(hook)),
             period: Number(attrs.match(/data-period="(\d+)"/)?.[1]) || undefined,
-            topics: attrs.match(/data-topics="([^"]+)"/)?.[1].split(" ")
+            topics: attrs.match(/data-topics="([^"]+)"/)?.[1].split(" "),
+            category: category ? decodeHtmlEntities(category) : undefined
         })
     );
 }
@@ -130,7 +131,7 @@ for (const [page, heading, companion, entries, isArchive] of [
         hook: renderedText(data.listingHook),
         period: isArchive ? data.archivePeriod : undefined,
         topics: isArchive ? data.disciplines : undefined,
-        category: isArchive ? undefined : data.listingCategory
+        category: data.listingCategory
     }));
     const rendered = isArchive ? extractCards(main) : extractSelectedCards(main);
     if (JSON.stringify(expected) !== JSON.stringify(rendered)) {

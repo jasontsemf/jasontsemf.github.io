@@ -1,0 +1,1 @@
+export const projectCategories = ["Client Project", "Startup", "Personal Project"] as const;

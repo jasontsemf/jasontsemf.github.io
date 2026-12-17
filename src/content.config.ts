@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { projectCategories } from "./lib/project-categories";
 
 const contentStatus = z.enum(["legacy-wrapped", "migrated"]);
 const pageKind = z.enum(["canonical", "redirect", "legacy"]);
@@ -119,7 +120,7 @@ const projects = defineCollection({
             archivePeriod: z.number().int().refine((value) => /^(20\d{2}|2100)(0[1-9]|1[0-2])$/.test(String(value)), "Use a YYYYMM sort period.").optional(),
             disciplines: z.array(z.enum(["embedded", "physical", "interactive"])).default([]),
             listingHook: summarySchema.optional(),
-            listingCategory: z.enum(["Client work", "Startup", "Earlier work", "Side projects"]).optional(),
+            listingCategory: z.enum([...projectCategories]).optional(),
             listingTitle: z.string().trim().min(1).max(120).optional(),
             listingSubtitle: z.string().trim().min(1).max(160).optional(),
             // Concise external entries may ship text-first when no thumbnail is cleared.
@@ -244,6 +245,9 @@ const projects = defineCollection({
                 }
                 if (data.disciplines.length === 0 || new Set(data.disciplines).size !== data.disciplines.length) {
                     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["disciplines"], message: "Archive case studies require at least one discipline, without duplicates." });
+                }
+                if (!data.listingCategory) {
+                    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["listingCategory"], message: "Archive case studies require a category label." });
                 }
             }
         })

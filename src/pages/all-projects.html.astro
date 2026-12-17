@@ -2,7 +2,7 @@
 import CanonicalLayout from "../layouts/CanonicalLayout.astro";
 import ProjectDiscoveryCard from "../components/ProjectDiscoveryCard.astro";
 import ProjectSwitch from "../components/ProjectSwitch.astro";
-import { getProjectDiscovery, projectTopics } from "../lib/project-discovery";
+import { getProjectDiscovery, projectTopics, projectCategories } from "../lib/project-discovery";
 
 const { archive } = await getProjectDiscovery();
 ---
@@ -33,13 +33,19 @@ const { archive } = await getProjectDiscovery();
                     <option value={topic}>{label}</option>
                 ))}
             </select>
+            <select id="project-category" aria-label="Category">
+                <option value="all">All categories</option>
+                {projectCategories.map((category) => <option value={category}>{category}</option>)}
+            </select>
             <div class="project-controls">
-                <label><span>Sort by</span>
-                    <select id="project-sort" aria-label="Sort by">
-                        <option value="newest">Newest first</option>
-                        <option value="oldest">Oldest first</option>
-                    </select>
-                </label>
+                <button type="button" id="project-sort" class="project-sort-toggle" aria-label="Sort: newest first" title="Sort: newest first">
+                    <svg class="project-sort-icon" data-order="newest" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
+                        <path d="M8 2.5v11m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <svg class="project-sort-icon" data-order="oldest" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false" hidden>
+                        <path d="M8 13.5v-11m0 0 4 4m-4-4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
                 <p class="project-results" role="status" aria-atomic="true"></p>
             </div>
         </div>
@@ -53,7 +59,9 @@ const { archive } = await getProjectDiscovery();
     const filters = document.querySelector<HTMLElement>(".project-filters")!;
     const buttons = [...filters.querySelectorAll<HTMLButtonElement>("button[data-filter]")];
     const discipline = filters.querySelector<HTMLSelectElement>("#project-discipline")!;
-    const sort = filters.querySelector<HTMLSelectElement>("#project-sort")!;
+    const category = filters.querySelector<HTMLSelectElement>("#project-category")!;
+    const sortButton = filters.querySelector<HTMLButtonElement>("button#project-sort")!;
+    const sortIcons = [...sortButton.querySelectorAll<SVGElement>(".project-sort-icon")];
     const result = filters.querySelector(".project-results")!;
     const list = document.querySelector<HTMLElement>(".project-archive")!;
     const rows = [...list.querySelectorAll<HTMLLIElement>(":scope > li")];
@@ -64,17 +72,24 @@ const { archive } = await getProjectDiscovery();
     function applyUrl() {
         const params = new URLSearchParams(location.search);
         const topic = buttons.find((button) => button.dataset.filter === params.get("topic"))?.dataset.filter ?? "all";
+        const categoryParam = params.get("category") ?? "all";
         const order = params.get("sort") === "oldest" ? "oldest" : "newest";
         if (order !== currentOrder) {
             list.append(...(order === "oldest" ? oldest : rows));
             currentOrder = order;
         }
-        sort.value = order;
+        category.value = [...category.options].some((option) => option.value === categoryParam) ? categoryParam : "all";
+        const activeCategory = category.value;
+        sortButton.setAttribute("aria-label", order === "oldest" ? "Sort: oldest first" : "Sort: newest first");
+        sortButton.title = order === "oldest" ? "Sort: oldest first" : "Sort: newest first";
+        for (const icon of sortIcons) icon.hidden = icon.dataset.order !== order;
         discipline.value = topic;
         for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.filter === topic));
         let visible = 0;
         for (const row of rows) {
-            row.hidden = topic !== "all" && !row.dataset.topics?.split(" ").includes(topic);
+            row.hidden =
+                (topic !== "all" && !row.dataset.topics?.split(" ").includes(topic)) ||
+                (activeCategory !== "all" && row.dataset.category !== activeCategory);
             if (!row.hidden) visible++;
         }
         result.textContent = `${visible} ${visible === 1 ? "project" : "projects"}`;
@@ -96,7 +111,8 @@ const { archive } = await getProjectDiscovery();
         });
     }
     discipline.addEventListener("change", () => updateParam("topic", discipline.value === "all" ? undefined : discipline.value));
-    sort.addEventListener("change", () => updateParam("sort", sort.value === "oldest" ? "oldest" : undefined));
+    category.addEventListener("change", () => updateParam("category", category.value === "all" ? undefined : category.value));
+    sortButton.addEventListener("click", () => updateParam("sort", currentOrder === "oldest" ? undefined : "oldest"));
     window.addEventListener("popstate", applyUrl);
     applyUrl();
     filters.hidden = false;

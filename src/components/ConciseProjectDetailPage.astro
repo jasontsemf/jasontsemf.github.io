@@ -9,7 +9,7 @@ interface Props {
 const { project } = Astro.props;
 const { data } = project;
 const host = new URL(data.destinationUrl!).host;
-const meta = [data.year, data.listingCategory, data.listingSubtitle].filter(Boolean).join(" · ");
+const meta = [data.year, data.listingCategory, data.listingSubtitle?.split(",").map((keyword) => keyword.trim()).join(" · ")].filter(Boolean).join(" · ");
 ---
 
 <CanonicalLayout

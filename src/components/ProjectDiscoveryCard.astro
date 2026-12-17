@@ -27,7 +27,7 @@ const titleId = `project-title-${project.routeKey}`;
                         </span>
                     )}
                 </div>
-                <p class="project-keywords">{project.listingSubtitle}</p>
+                <p class="project-keywords">{project.listingSubtitle?.split(",").map((keyword) => keyword.trim()).join(" · ")}</p>
             </div>
             <p class="project-hook">{project.listingHook}</p>
         </div>

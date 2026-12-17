@@ -53,7 +53,7 @@ function extractSelectedCards(main) {
             alt: decodeHtmlEntities(body.match(/<img[^>]*alt="([^"]+)"/)?.[1] ?? ""),
             title: renderedText(decodeHtmlEntities(body.match(/<h2[^>]*>([^<]+)<\/h2>/)?.[1] ?? "")),
             year: Number(body.match(/<time[^>]*datetime="(\d{4})"/)?.[1]),
-            keywords: [...body.matchAll(/class="project-selected-chip">([^<]+)<\/span>/g)].map(([, keyword]) => renderedText(decodeHtmlEntities(keyword))).join(", "),
+            keywords: [...body.matchAll(/class="project-selected-chip">([^<]+)<\/span>/g)].map(([, keyword]) => renderedText(decodeHtmlEntities(keyword))).join(" · "),
             hook: renderedText(decodeHtmlEntities(body.match(/class="project-selected-hook">([^<]+)<\/p>/)?.[1] ?? "")),
             category: decodeHtmlEntities(body.match(/class="project-selected-pill">([^<]+)<\/span>/)?.[1] ?? "")
         })
@@ -127,7 +127,7 @@ for (const [page, heading, companion, entries, isArchive] of [
         alt: data.listingImageAlt?.trim(),
         title: renderedText(data.listingTitle ?? data.title),
         year: data.year,
-        keywords: renderedText(data.listingSubtitle),
+        keywords: renderedText(data.listingSubtitle.split(",").map((keyword) => keyword.trim()).join(" · ")),
         hook: renderedText(data.listingHook),
         period: isArchive ? data.archivePeriod : undefined,
         topics: isArchive ? data.disciplines : undefined,

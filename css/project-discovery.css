@@ -175,10 +175,12 @@
     flex: none;
     width: 44px;
     padding: 0;
+    border: 0;
     border-radius: 8px;
+    background: transparent;
     color: var(--project-muted);
 }
-.project-sort-toggle:hover { border-color: var(--project-accent); color: var(--project-ink); }
+.project-sort-toggle:hover { background: color-mix(in srgb, var(--project-accent) 12%, white); color: var(--project-ink); }
 .project-meta { display: inline-flex; align-items: baseline; gap: 10px; }
 .project-category {
     border: 1px solid var(--project-rule);

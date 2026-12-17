@@ -10,7 +10,7 @@ const canonicalPages = [
         source: "src/pages/index.astro",
         removedBaseline: "index.html",
         output: "index.html",
-        title: "Jason Tse &mdash; Electrical Design Engineer"
+        title: "Jason Tse &mdash; Embedded Systems Engineer"
     },
     {
         route: "/projects.html",

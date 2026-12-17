@@ -183,10 +183,6 @@
 }
 .project-sort-toggle:hover { background: color-mix(in srgb, var(--project-accent) 12%, white); color: var(--project-ink); }
 .project-meta { display: inline-flex; align-items: center; gap: 10px; }
-@media (min-width: 651px) {
-    /* Desktop rows read as title left, year + type right. */
-    .project-archive .project-meta { margin-left: auto; }
-}
 .project-category {
     font-size: 11px;
     font-weight: 700;

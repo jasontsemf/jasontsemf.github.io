@@ -80,9 +80,6 @@
     text-decoration: none;
     transition: transform 220ms ease, box-shadow 220ms ease;
 }
-@media (width > 720px) {
-    .project-selected > li:first-child .project-selected-card { min-height: 460px; }
-}
 .project-selected-image {
     position: absolute;
     inset: 0;
@@ -130,8 +127,12 @@
     text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
 }
 /* Outrank the shared paragraph reset so this is the rendered gap, not just declared CSS. */
-.project-discovery .project-selected-hook { margin: 10px 0 0; color: rgba(255, 255, 255, .96); font-size: 14.5px; max-width: 46ch; }
+.project-discovery .project-selected-hook { display: none; margin: 10px 0 0; color: rgba(255, 255, 255, .96); font-size: 14.5px; max-width: 46ch; }
 .project-selected > li:first-child .project-selected-hook { font-size: 16.5px; }
+@media (width > 720px) {
+    .project-selected > li:first-child .project-selected-card { min-height: 460px; }
+    .project-discovery .project-selected-hook { display: block; }
+}
 @media (hover: hover) and (pointer: fine) {
     .project-discovery .project-selected-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0, 0, 0, .18); }
     .project-selected-card:hover .project-selected-image { transform: scale(1.025); }
